@@ -410,15 +410,18 @@ function makeCodeSeg(k0, k1) {
   const pos = new Float32Array(quads.length * 12), uv = new Float32Array(quads.length * 8), idx = new Uint32Array(quads.length * 6);
   const lines = quads.map((q, i) => {
     const o = q.s * 11;
-    const x = base[o];
-    const dir = x < 0 ? 1 : -1;               // grow toward the middle of the page
+    // grow toward the middle of the page: pick the sign of the side vector that does that
+    const want = base[o] < 0 ? 1 : -1;
+    const sx = base[o + 3];
+    const sign = Math.abs(sx) > 0.2 ? want * Math.sign(sx) : 1;
     const len = q.tw * k;
-    const x0 = dir > 0 ? x - 8 : x - len + 8;
     const u1 = q.tw / CODE.TW, vTop = 1 - (q.r * CODE.RH) / CODE.TH, vBot = 1 - ((q.r + 1) * CODE.RH) / CODE.TH;
-    uv.set([0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
+    // text reads left to right: on the right-hand side it ends at the path
+    const right = want < 0;
+    uv.set(right ? [u1, vTop, 0, vTop, u1, vBot, 0, vBot] : [0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
     const a = i * 4;
     idx.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6);
-    return { s: q.s, x0, x1: x0 + len, h: lh * 0.92 };
+    return { s: q.s, sign, len, h: lh * 0.92 };
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -551,8 +554,8 @@ function update() {
 function writeVerts(top, bottom, phase) {
   for (const sg of segs) {
     if (sg.lines) {
-      // each line of code spins around its own length, a turn that travels
-      // along the path as you scroll, like the film rolling
+      // each line sticks out along the film's side vector, so the lines roll
+      // around the path exactly like the film does
       const pos = sg.geo.attributes.position.array;
       let touched = false;
       sg.lines.forEach((l, i) => {
@@ -560,10 +563,19 @@ function writeVerts(top, bottom, phase) {
         const py = -base[o + 1];
         if (py < top || py > bottom) return;
         touched = true;
-        const th = base[o + 9] + base[o + 10] * 0.0045 - phase * 1.6;
-        const dy = Math.cos(th) * l.h / 2, dz = Math.sin(th) * l.h / 2;
-        const y = base[o + 1], z = base[o + 2];
-        pos.set([l.x0, y + dy, z + dz, l.x1, y + dy, z + dz, l.x0, y - dy, z - dz, l.x1, y - dy, z - dz], i * 12);
+        // same roll as the film: the side vector turns around the path
+        const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);
+        const c = Math.cos(th), sn = Math.sin(th);
+        const dx = (base[o + 3] * c + base[o + 6] * sn) * l.sign;
+        const dyv = (base[o + 4] * c + base[o + 7] * sn) * l.sign;
+        const dz = (base[o + 5] * c + base[o + 8] * sn) * l.sign;
+        // the path direction T = N x S, the text's height runs along it
+        const nx = base[o + 6], ny = base[o + 7], nz = base[o + 8], sx = base[o + 3], sy = base[o + 4], sz = base[o + 5];
+        const tx = (ny * sz - nz * sy) * l.h / 2, ty = (nz * sx - nx * sz) * l.h / 2, tz = (nx * sy - ny * sx) * l.h / 2;
+        const x = base[o] - dx * 8, y = base[o + 1] - dyv * 8, z = base[o + 2] - dz * 8;
+        const ex = x + dx * l.len, ey = y + dyv * l.len, ez = z + dz * l.len;
+        // top edge is the one against the scroll direction (T points down the page)
+        pos.set([x - tx, y - ty, z - tz, ex - tx, ey - ty, ez - tz, x + tx, y + ty, z + tz, ex + tx, ey + ty, ez + tz], i * 12);
       });
       if (touched) sg.geo.attributes.position.needsUpdate = true;
       continue;
