@@ -1,0 +1,24 @@
+/* ========== 02 KODE ==========
+   Only #kode on the front page and /v2/kode/. Shared tokens, surfaces (.paper .ink .fpv .lab)
+   and layout helpers live in rullen.css: use them, don't change them here. */
+.cc{display:block;text-decoration:none;color:inherit}
+.shot{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:#0b0f14;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 30px 40px -26px rgb(0 0 0/.9)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cc:hover .shot img{transform:scale(1.04)}
+.shot.phone{background:radial-gradient(80% 90% at 30% 40%,#1b2633,#0b0f14)}
+.shot.phone b{position:absolute;left:18px;bottom:14px;font-size:clamp(40px,4.4vw,64px);letter-spacing:-.04em;color:var(--white);line-height:1}
+.shot.phone img{position:absolute;right:8%;top:10%;width:38%;height:auto;border-radius:12px;transform:rotate(6deg);box-shadow:0 20px 30px rgb(0 0 0/.6)}
+.cc:hover .shot.phone img{transform:rotate(2deg) translateY(-6px)}
+.cc .cap{display:grid;gap:4px;margin-top:14px}
+.cc .cap b{font-size:22px;letter-spacing:-.015em;line-height:1.15;margin-top:4px}
+.cc .cap>span:not(.m){color:#bdb8ae;font-size:15.5px;line-height:1.45}
+.cc .cap .m{color:var(--amber)}
+.cc:hover .cap b{color:var(--o)}
+
+@media(max-width:900px){
+  .cc .cap{margin-top:12px}
+  .cc .cap b{font-size:19px;margin-top:0}
+  .cc .cap>span:not(.m){font-size:14.5px}
+  .three .cc .shot{aspect-ratio:16/10}
+  .shot.phone b{font-size:40px;left:16px;bottom:12px}
+}

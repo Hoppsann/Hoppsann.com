@@ -1,0 +1,20 @@
+/* ========== 01 FOTO ==========
+   Only #foto on the front page. Shared tokens, surfaces (.paper .ink .fpv .lab)
+   and layout helpers live in rullen.css: use them, don't change them here. */
+.prints3{grid-template-columns:1.55fr 1fr 1fr!important;align-items:end}
+/* 01 photo cards: the photo, rounded, and a caption */
+.pc{display:block;text-decoration:none}
+.pc .ph{display:block;line-height:0;overflow:hidden;border-radius:18px;background:#111;box-shadow:0 26px 40px -30px rgb(0 0 0/.6)}
+.pc img{width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pc:hover img,.pc:focus-visible img{transform:scale(1.035)}
+.pc .cap{display:grid;gap:4px;margin-top:14px}
+.pc .cap b{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.pc:hover .cap b{color:var(--o-lo)}
+.pc .cap .m{color:var(--soft)}
+
+@media(max-width:900px){
+  .prints3{grid-template-columns:1fr 1fr!important;gap:16px;align-items:start}
+  .prints3 .pc:first-child{grid-column:1/-1}
+  .pc .ph{border-radius:14px}
+  .pc .cap b{font-size:17px}
+}

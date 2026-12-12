@@ -1,0 +1,18 @@
+/* ========== 04 LAB ==========
+   Only #lab on the front page and /v2/lab/. Shared tokens, surfaces (.paper .ink .fpv .lab)
+   and layout helpers live in rullen.css: use them, don't change them here. */
+.lc{margin:0}
+.lc canvas{position:relative;aspect-ratio:1;height:auto;border-radius:16px;background:rgb(0 0 0/.28);box-shadow:0 0 0 1px rgb(130 160 255/.2)}
+.lc canvas.face{cursor:grab;pointer-events:auto}
+.lc canvas.face:active{cursor:grabbing}
+.lc figcaption{display:grid;gap:4px;margin-top:12px}
+.lc b{font-size:20px;letter-spacing:-.015em;line-height:1.15}
+.lc figcaption span:not(.m){color:#aebbd8;font-size:15.5px;line-height:1.45}
+.lc .m{color:#ffb27a}
+
+@media(max-width:900px){
+  .lc{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;align-items:start}
+  .lc figcaption{margin-top:0}
+  .lc b{font-size:19px;margin-top:0}
+  .lc figcaption span:not(.m){font-size:14.5px}
+}

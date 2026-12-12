@@ -427,10 +427,21 @@
     lastT = tm;
     for (const a of anims.values()) if (a.on) a.fn(tm);
   };
-  if (anims.size) {
+  let looping = false;
+  const startLoop = () => {
+    if (looping || !anims.size) return;
     if (reduce) { for (const a of anims.values()) a.fn(1000); setTimeout(() => { for (const a of anims.values()) a.fn(2000); }, 800); }
-    else requestAnimationFrame(loop);
-  }
+    else { looping = true; requestAnimationFrame(loop); }
+  };
+  startLoop();
+  // a section script adds its own animated canvas: fn(timeMs) draws one frame
+  const addAnim = (cv, fn) => {
+    anims.set(cv, { fn, on: !io });
+    io?.observe(cv);
+    if (reduce) { fn(1000); return; }
+    startLoop();
+  };
+  const removeAnim = (cv) => { anims.delete(cv); io?.unobserve(cv); };
 
   const redrawAscii = () => {
     drawHero(); drawPlanet();
@@ -441,22 +452,6 @@
   redrawAscii();
   let rw = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; redrawAscii(); } });
-
-  // ---------- FPV videos: a file in data-video replaces the static ----------
-  for (const fig of document.querySelectorAll('.vid[data-video]')) {
-    const src = fig.dataset.video;
-    if (!src) continue;
-    const v = document.createElement('video');
-    Object.assign(v, { src, muted: true, loop: true, playsInline: true, preload: 'metadata', controls: false });
-    if (fig.dataset.poster) v.poster = fig.dataset.poster;
-    v.setAttribute('aria-label', fig.querySelector('figcaption b')?.textContent || 'Video');
-    const old = fig.querySelector('canvas');
-    if (old) { anims.delete(old); old.replaceWith(v); }
-    fig.classList.add('has');
-    fig.querySelector('.soon')?.remove();
-    if (!reduce) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);
-    v.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
-  }
 
   // ---------- lightbox ----------
   const lb = $('lb'), lbImg = $('lbImg'), lbN = $('lbN');
@@ -546,6 +541,16 @@
     }
     renderCode();
   })();
+
+  // ---------- shared helpers for the section scripts (js/s-*.js) ----------
+  // Those load after this file (defer keeps the order), so window.Rullen is ready.
+  window.Rullen = {
+    $, esc, reduce, fine, onLang,
+    t: (no, en) => t(no, en), lang: () => lang,
+    // ASCII engine: asciiDraw(canvas, cellFor(), (x, y, n) => [r, g, b, a, char])
+    asciiDraw, cellFor, pick, ramp, hex, rnd, RAMP, FACE,
+    addAnim, removeAnim,
+  };
 
   // ---------- start ----------
   let saved = null;

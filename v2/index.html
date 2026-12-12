@@ -11,6 +11,12 @@
 <link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/v2/img/meg-1400.webp" imagesrcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" imagesizes="(max-width:900px) 100vw, 58vw">
 <link rel="stylesheet" href="/v2/css/rullen.css">
+<!-- one file per section, so each part can be worked on alone -->
+<link rel="stylesheet" href="/v2/css/s-foto.css">
+<link rel="stylesheet" href="/v2/css/s-kode.css">
+<link rel="stylesheet" href="/v2/css/s-fpv.css">
+<link rel="stylesheet" href="/v2/css/s-lab.css">
+<link rel="stylesheet" href="/v2/css/s-om.css">
 </head>
 <body>
 <a class="skip" href="#foto" data-en="Skip to the work">Hopp til arbeidet</a>
@@ -126,6 +132,7 @@
 
 <!-- 05 OM: back to film -->
 <section class="sec paper about" id="om" data-side="R" data-rib="film">
+ <div class="wrap about-in">
  <div class="up">
   <h2 data-en="About">Om meg</h2>
   <p class="lead" data-en="I'm Even, and I go by Hoppsann everywhere. I come up with a lot of ideas, but what I like most is actually making things.">Jeg heter Even og heter Hoppsann overalt på nett. Jeg finner på mange ideer, men det jeg liker aller best er å faktisk lage ting.</p>
@@ -138,6 +145,7 @@
   <dt>film</dt><dd data-en="Video editing">Videoredigering</dd>
   <dt>AI</dt><dd>ComfyUI, LM Studio, Claude</dd>
  </dl>
+ </div>
 </section>
 
 <footer class="end" id="kontakt">
@@ -152,6 +160,11 @@
 </footer>
 
 <script src="/v2/js/rullen.js" defer></script>
+<script src="/v2/js/s-foto.js" defer></script>
+<script src="/v2/js/s-kode.js" defer></script>
+<script src="/v2/js/s-fpv.js" defer></script>
+<script src="/v2/js/s-lab.js" defer></script>
+<script src="/v2/js/s-om.js" defer></script>
 <!-- The 3D ribbon is switched off for now. To bring it back: put back
      <canvas id="film" aria-hidden="true"></canvas> first in <body>,
      this script tag, and remove class="no-rib" from <html>. -->
