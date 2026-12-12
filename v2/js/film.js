@@ -216,7 +216,8 @@ function pageBox(el) {
 
 function controlPoints(W) {
   const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 190;
-  const xL = pad / 2, xR = W - pad / 2;
+  // a bit in from the page edge, so the ribbon never hangs off the side
+  const xL = W < 900 ? pad * 0.5 : pad * 0.58, xR = W - xL;
   const wx = (x) => x - W / 2;
   const P = (x, y, z) => new THREE.Vector3(wx(x), -y, z);
 
@@ -225,11 +226,11 @@ function controlPoints(W) {
   // the ribbon rises out of the horizon at the bottom of the first screen
   if (W < 900) {
     // phone: stay in the left gutter so the content stays clear, roll at each new part
-    const pts = [P(xL, hero.bottom - 30, 120)];
+    // flat in z: anything closer to the eye would be pushed out past the screen edge
+    const pts = [P(xL, hero.bottom - 30, 0)];
     secs.forEach((s, i) => {
-      const z = (i % 2 ? -1 : 1) * 60;
-      pts.push(P(xL + (i % 2 ? 6 : -6), s.top + (s.bottom - s.top) * 0.35, z));
-      pts.push(P(xL + (i % 2 ? -6 : 6), s.bottom - 40, -z * 0.5));
+      pts.push(P(xL + (i % 2 ? 3 : -3), s.top + (s.bottom - s.top) * 0.35, 0));
+      pts.push(P(xL + (i % 2 ? -3 : 3), s.bottom - 40, 0));
     });
     return pts;
   }
@@ -238,7 +239,7 @@ function controlPoints(W) {
   secs.forEach((s, i) => {
     const x = s.side === 'R' ? xR : xL;
     const h = s.bottom - s.top;
-    const z1 = (i % 2 ? -1 : 1) * 70;
+    const z1 = (i % 2 ? -1 : 1) * 30;
     pts.push(P(x, s.top + 160, z1));
     if (h > 900) pts.push(P(x, s.top + h * 0.5, -z1 * 0.6));
     pts.push(P(x, Math.max(s.top + 200, s.bottom - 300), z1 * 0.5));
@@ -247,9 +248,9 @@ function controlPoints(W) {
     const x2 = nx.side === 'R' ? xR : xL;
     if (x2 === x) {
       const dir = s.side === 'R' ? -1 : 1;
-      pts.push(P(x + dir * Math.min(W * 0.32, 420), s.bottom - 40, 240));
+      pts.push(P(x + dir * Math.min(W * 0.22, 300), s.bottom - 40, 120));
     } else {
-      pts.push(P(W * 0.5, s.bottom - 70, 300));
+      pts.push(P(W * 0.5, s.bottom - 70, 160));
     }
   });
   return pts;
@@ -274,7 +275,7 @@ function build() {
   renderer.setSize(W, CH, false);
   place(scrollY, H, W);
 
-  width = W < 900 ? 42 : 118;
+  width = W < 900 ? 30 : 100;
   const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');
   const len = curve.getLength();
   const n = Math.max(2, Math.ceil(len / 7));
@@ -294,15 +295,7 @@ function build() {
     sideways[i] = Math.abs(T.x) > 0.35 ? 1 : 0;
   }
   const runs = [];
-  if (W < 900) {
-    // no sideways runs on a phone: roll once around every border between parts
-    for (const el of document.querySelectorAll('[data-side]')) {
-      const y = pageBox(el).top;
-      let k = 0;
-      while (k < count - 1 && -pts[k].y < y) k++;
-      if (k > 0 && k < count - 1) runs.push([k, k]);
-    }
-  }
+  // phones get no rolls: the strip stays flat in the gutter
   for (let i = 0; i < count && W >= 900;) {
     if (sideways[i]) {
       let j = i;
@@ -368,7 +361,7 @@ function makeCodeSeg(k0, k1) {
   const phone = innerWidth < 900;
   const lh = phone ? 13 : 17;                 // line height on the page
   const k = lh / CODE.RH;                     // texture px -> page px
-  const maxW = (phone ? 24 : 38) * CODE.cw;   // cut long lines (texture px)
+  const maxW = (phone ? 9 : 34) * CODE.cw;   // cut long lines (texture px)
   const quads = [];
   let nextY = ys[k0] + lh, row = 0;
   for (let s = k0; s <= k1; s++) {
@@ -537,7 +530,7 @@ function atArc(s, k0, k1, bank = null) {
 
 function setupDrone() {
   drone.seg = segs.find((s) => s.kind === 'drone') || null;
-  drone.size = innerWidth < 900 ? 58 : 128;
+  drone.size = innerWidth < 900 ? 34 : 104;
   drone.grp.scale.setScalar(drone.size);
   if (!drone.seg) { drone.on = false; drone.grp.visible = false; for (const t of drone.trails) t.visible = false; }
 }
