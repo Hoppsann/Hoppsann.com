@@ -1,37 +1,25 @@
 /* ========== 05 OM MEG ==========
    Only #om on the front page. Shared tokens, surfaces (.paper .ink .fpv .lab)
    and layout helpers live in rullen.css: use them, don't change them here.
-   Desktop: text and tools in 7 columns on the left, one picture in 5 on the right.
-   Phone: text, picture, tools. */
+   Desktop: text in 7 columns on the left, tools as a table in 5 on the right.
+   Phone: text, then tools. */
 .about{--lx:85%}
-.about-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"txt txt txt txt txt txt txt pic pic pic pic pic" "tls tls tls tls tls tls tls pic pic pic pic pic";grid-template-rows:auto 1fr;column-gap:var(--gutter);align-items:start}
-.om-txt{grid-area:txt;max-width:40ch}
+.about-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.om-txt{grid-column:1/span 7;max-width:40ch}
 .om-txt p{margin:0;font-size:var(--t-lede);line-height:1.45;color:var(--soft)}
 .om-txt p+p{margin-top:var(--s4)}
 
 /* tools: a table with hairlines between the rows */
-.about .om-tools{grid-area:tls;display:block;margin:var(--s7) 0 0;padding:0;border:0;font-size:inherit;max-width:620px}
+.about .om-tools{grid-column:8/span 5;display:block;margin:0;padding:0;border:0;font-size:inherit}
 .om-tools>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--s4);padding:var(--s3) 0;border-top:1px solid rgb(0 0 0/.12)}
 .om-tools>div:last-child{border-bottom:1px solid rgb(0 0 0/.12)}
 .om-tools dt{color:var(--soft);padding-top:3px}
 .om-tools dd{margin:0;font-size:15.5px;line-height:1.45}
 
-/* the picture: a drawing of the Beetle until there's a photo of it */
-.om-pic{grid-area:pic;margin:0}
-.om-frame{position:relative;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);
-  background:radial-gradient(110% 70% at 15% 0%,#2f5cff,transparent 65%),radial-gradient(90% 70% at 100% 100%,#060d38,transparent 70%),#122a9e}
-.om-frame::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* a real photo: shown whole, no crop, and the drawing goes away */
-.om-pic img{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:var(--shadow)}
-.om-pic:has(img) .om-frame{display:none}
-.om-pic figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin-top:var(--s3)}
-.om-pic figcaption b{font-size:var(--t-h3);font-weight:600;letter-spacing:-.015em}
-.om-pic figcaption .m{color:var(--soft)}
-
 @media(max-width:900px){
-  .about-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "pic" "tls";grid-template-rows:auto}
+  .about-in{grid-template-columns:minmax(0,1fr)}
+  .om-txt,.about .om-tools{grid-column:auto}
   .om-txt p{font-size:17px}
-  .om-pic{margin-top:var(--s6)}
   .about .om-tools{margin-top:var(--s6)}
   .om-tools>div{grid-template-columns:56px minmax(0,1fr);padding:10px 0}
   .om-tools dd{font-size:15px}
