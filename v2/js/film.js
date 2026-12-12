@@ -100,7 +100,7 @@ const CODE = await (async () => {
   let src = '';
   try { src = await (await fetch(import.meta.url)).text(); } catch (e) { /* offline: fall back below */ }
   let lines = src.split('\n').map((l, i) => [i + 1, l.replace(/\t/g, '  ').replace(/\s+$/, '')]).filter(([, l]) => l.trim() && !/^\s*\/\/ =+/.test(l));
-  if (lines.length < 10) lines = [[1, "const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');"], [2, 'renderer.render(scene, camera);']];
+  if (lines.length < 10) lines = [[1, 'const { path: curve, borders } = buildPath(W);'], [2, 'renderer.render(scene, camera);']];
   const start = Math.max(0, lines.findIndex(([, l]) => l.startsWith('function build')));
   lines = lines.slice(start).concat(lines.slice(0, start)).slice(0, ROWS);
   const c = document.createElement('canvas');
@@ -227,53 +227,68 @@ function lane(W) {
   return { pad, gap, min, max, xL, xR: W - xL, half: phone ? 13 : 38 };
 }
 
-function controlPoints(W) {
-  const { xL, xR } = lane(W);
-  const wx = (x) => x - W / 2;
-  const P = (x, y, z) => new THREE.Vector3(wx(x), -y, z);
+// The path is drawn like a cable laid neatly on a table: straight down the
+// lane, then a round quarter turn, straight across in the gap between two
+// parts, and a round quarter turn back down into the other lane. The turns
+// have a radius several times the strip's half width, so the strip never
+// folds over itself on the inside of a bend.
+function buildPath(W) {
+  const L = lane(W);
+  const { xL, xR } = L;
+  const V = (x, y, z = 0) => new THREE.Vector3(x - W / 2, -y, z);
+  const path = new THREE.CurvePath();
+  let at = null;
+  const moveTo = (x, y, z = 0) => { at = V(x, y, z); };
+  const lineTo = (x, y, z = 0) => {
+    const b = V(x, y, z);
+    if (b.distanceTo(at) > 0.5) path.add(new THREE.LineCurve3(at, b));
+    at = b;
+  };
+  const K = 0.5523;    // cubic bezier handle for a quarter circle
+  // quarter turn: from going down to going sideways (dir +1 = right), or back
+  const turnSide = (dir, R) => {
+    const a = at, b = V(0, 0).set(a.x + dir * R, a.y - R, a.z);
+    path.add(new THREE.CubicBezierCurve3(a, new THREE.Vector3(a.x, a.y - R * K, a.z), new THREE.Vector3(b.x - dir * R * K, b.y, b.z), b));
+    at = b;
+  };
+  const turnDown = (dir, R) => {
+    const a = at, b = new THREE.Vector3(a.x + dir * R, a.y - R, a.z);
+    path.add(new THREE.CubicBezierCurve3(a, new THREE.Vector3(a.x + dir * R * K, a.y, a.z), new THREE.Vector3(b.x, b.y + R * K, b.z), b));
+    at = b;
+  };
 
   const hero = pageBox(document.getElementById('hero'));
   const secs = [...document.querySelectorAll('[data-side]')].map((el) => ({ el, side: el.dataset.side || 'L', ...pageBox(el) }));
-  if (!secs.length) return [P(xL, hero.bottom - 40, 0), P(xL, hero.bottom + 400, 0)];
+  const borders = [];   // page y of the borders where the path does not cross
+  if (!secs.length) { moveTo(xL, hero.bottom - 40); lineTo(xL, hero.bottom + 400); return { path, borders }; }
   if (W < 900) {
-    // phone: stay in the left gutter so the content stays clear, roll at each new part
-    // flat in z: anything closer to the eye would be pushed out past the screen edge
-    const pts = [P(xL, hero.bottom - 30, 0)];
-    secs.forEach((s, i) => {
-      pts.push(P(xL + (i % 2 ? 2 : -2), s.top + (s.bottom - s.top) * 0.35, 0));
-      pts.push(P(xL + (i % 2 ? -2 : 2), s.bottom - 40, 0));
-    });
-    return pts;
+    // phone: straight down the left gutter, flat in z
+    moveTo(xL, hero.bottom - 30);
+    lineTo(xL, secs[secs.length - 1].bottom - 40);
+    for (const s of secs) borders.push(s.top);
+    return { path, borders };
   }
-  // it comes up from behind the row of links at the bottom of the first screen,
-  // already in the lane of the first part
+  // it comes up from behind the row of links at the bottom of the first screen
   const x0 = secs[0].side === 'R' ? xR : xL;
-  const pts = [P(x0, hero.bottom - 110, -260), P(x0, hero.bottom + 60, -40)];
-
-  // how far into a part the crossing may reach: the padding above and below the content
-  const padTop = (el) => parseFloat(getComputedStyle(el).paddingTop) || 110;
-  const padBot = (el) => parseFloat(getComputedStyle(el).paddingBottom) || 110;
+  moveTo(x0, hero.bottom - 120, -220);
+  lineTo(x0, hero.bottom + 40, 0);
+  const pad = (el, k) => parseFloat(getComputedStyle(el)[k]) || 120;
   secs.forEach((s, i) => {
     const x = s.side === 'R' ? xR : xL;
-    const h = s.bottom - s.top;
-    const z1 = (i % 2 ? -1 : 1) * 16;
-    if (i > 0) pts.push(P(x, s.top + Math.min(padTop(s.el) * 0.8, h * 0.2), z1 * 0.5));
-    pts.push(P(x, s.top + h * 0.32, z1));
-    pts.push(P(x, s.top + h * 0.68, -z1));
     const nx = secs[i + 1];
-    if (!nx) { pts.push(P(x, s.bottom - 60, 0)); return; }
+    if (!nx) { lineTo(x, s.bottom - 60); return; }
     const x2 = nx.side === 'R' ? xR : xL;
-    const out = Math.min(padBot(s.el) * 0.8, h * 0.2);
-    pts.push(P(x, s.bottom - out, -z1 * 0.5));
-    if (x2 === x) {
-      // same side twice: a small loop out into the gap between the parts
-      const dir = s.side === 'R' ? -1 : 1;
-      pts.push(P(x + dir * Math.min(W * 0.18, 240), s.bottom + 5, 30));
-    } else {
-      pts.push(P(W * 0.5, s.bottom + 5, 30));
-    }
+    if (x2 === x) { borders.push(nx.top); return; }   // same lane: just keep going down
+    // cross in the gap between the parts, inside both paddings
+    const yc = (s.bottom + nx.top) / 2;
+    const R = Math.max(40, Math.min(170, pad(s.el, 'paddingBottom') * 0.85, pad(nx.el, 'paddingTop') * 0.85, Math.abs(x2 - x) / 2 - 10));
+    const dir = x2 > x ? 1 : -1;
+    lineTo(x, yc - R);
+    turnSide(dir, R);
+    lineTo(x2 - dir * R, yc);
+    turnDown(dir, R);
   });
-  return pts;
+  return { path, borders };
 }
 
 // which material each stretch of the page asks for
@@ -302,7 +317,7 @@ function build() {
   place(scrollY, H, W);
 
   width = lane(W).half * 2;
-  const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');
+  const { path: curve, borders } = buildPath(W);
   const len = curve.getLength();
   const n = Math.max(2, Math.ceil(len / 7));
   const pts = curve.getSpacedPoints(n);
@@ -321,16 +336,13 @@ function build() {
     sideways[i] = Math.abs(T.x) > 0.35 ? 1 : 0;
   }
   const runs = [];
-  if (W < 900) {
-    // no sideways runs on a phone: roll once around every border between parts
-    for (const el of document.querySelectorAll('[data-side]')) {
-      const y = pageBox(el).top;
-      let k = 0;
-      while (k < count - 1 && -pts[k].y < y) k++;
-      if (k > 0 && k < count - 1) runs.push([k, k]);
-    }
+  // borders the path runs straight past (all of them on a phone) also get a turn
+  for (const y of borders) {
+    let k = 0;
+    while (k < count - 1 && -pts[k].y < y) k++;
+    if (k > 0 && k < count - 1) runs.push([k, k]);
   }
-  for (let i = 0; i < count && W >= 900;) {
+  for (let i = 0; i < count;) {
     if (sideways[i]) {
       let j = i;
       while (j < count && sideways[j]) j++;
@@ -338,6 +350,7 @@ function build() {
       i = j;
     } else i++;
   }
+  runs.sort((a, b) => a[0] - b[0]);
   const arc = new Float32Array(count);
   for (let k = 1; k < count; k++) arc[k] = arc[k - 1] + pts[k].distanceTo(pts[k - 1]);
   // each run gets a turn, spread out well past the run itself. A full turn on
@@ -349,7 +362,10 @@ function build() {
   runs.forEach(([a, b], r) => {
     const prev = r > 0 ? (arc[runs[r - 1][1]] + arc[a]) / 2 : 0;
     const next = r < runs.length - 1 ? (arc[b] + arc[runs[r + 1][0]]) / 2 : arc[count - 1];
-    const s0 = Math.max(prev, arc[a] - reach), s1 = Math.min(next, arc[b] + reach);
+    // a crossing turns on its straight stretch across, so the round corners stay
+    // flat and clean; a border with no crossing turns over a long straight stretch
+    const ext = b > a ? -Math.min(160, (arc[b] - arc[a]) * 0.15) : reach;
+    const s0 = Math.max(prev, arc[a] - ext), s1 = Math.min(next, arc[b] + ext);
     const dir = r % 2 ? -1 : 1;
     for (let k = 0; k < count; k++) {
       if (arc[k] < s0) continue;
@@ -408,7 +424,7 @@ function makeCodeSeg(k0, k1) {
   for (let s = k0; s <= k1; s++) {
     if (ys[s] < nextY) continue;
     // only where the path runs down the lane: lines across a crossing fan out and look messy
-    if (Math.abs(base[s * 11 + 3]) < 0.9) continue;
+    if (Math.abs(base[s * 11 + 3]) < 0.98) continue;
     nextY = ys[s] + lh;
     const r = row++ % CODE.count;
     // cut each line at its own length, so the edge is ragged like real code
@@ -677,10 +693,15 @@ function update() {
   const sy = scrollY;
   if (sy < T + H * 0.2 || sy + H > T + CH - H * 0.2) place(sy, H);
   const count = ys.length;
-  // the ribbon lies still on the page, like an object. It used to unroll and
-  // wriggle as you scrolled, and the moving cut end looked odd.
-  const shown = count;
-  // (the vertices were all written once in build)
+  // how much is unrolled: up to a bit below the bottom of the screen.
+  // The shape itself stays still (all vertices were written in build).
+  let shown = count;
+  if (!reduce) {
+    const limit = sy + H * 0.9;
+    let lo = 0, hi = count - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid] < limit) lo = mid + 1; else hi = mid; }
+    shown = lo;
+  }
   for (const s of segs) {
     if (!s.geo) continue;
     if (s.lineK) {

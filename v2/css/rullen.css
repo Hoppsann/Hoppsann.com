@@ -147,7 +147,7 @@ svg.defs{position:absolute;width:0;height:0}
 .phead .jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 
 /* ---------- sections ---------- */
-.sec{padding:120px 48px 150px;overflow:hidden}
+.sec{padding:150px 48px 160px;overflow:hidden}
 .sec[data-side=L]{padding-left:var(--pad)}
 .sec[data-side=R]{padding-right:var(--pad)}
 .sh{display:grid;grid-template-columns:minmax(0,max-content) minmax(240px,1fr);align-items:end;gap:10px 48px;margin-bottom:52px;max-width:1200px}
