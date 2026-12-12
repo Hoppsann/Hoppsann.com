@@ -172,20 +172,37 @@
     });
   }
 
-  // contact planet, lit from the top right
+  // contact: the same horizon as the hero, low at the bottom, rim just above the last line
   const planet = $('planetAscii');
   const drawPlanet = () => {
     if (!planet) return;
     const w = planet.clientWidth, h = planet.clientHeight;
+    const base = planet.parentElement.querySelector('.base');
+    const yRim = (base ? base.offsetTop : h) - 90;
+    const span = Math.min(300, h * 0.42);
+    const y0 = yRim - span * 0.3;
     asciiDraw(planet, cellFor(), (x, y, n) => {
-      const dx = x / w - 0.5, dy = y / h - 0.5;
-      const r = Math.sqrt(dx * dx + dy * dy) * 2;
-      if (r > 1) return null;
-      const lit = Math.max(0, 0.55 + 0.6 * (dx - dy) - 0.35 * r * r);
-      if (rnd(n * 3.7) > 0.35 + lit * 0.5) return null;
-      return [8, 18, 80, 0.45, pick(lit + rnd(n * 6.1) * 0.1)];
+      if (y < y0 || y > yRim + 70) return null;
+      const q = (x - 0.62 * w) / w;
+      const r = Math.max(0, 0.93 - ((y - y0) / span) * 0.93 + 0.55 * q * q);
+      if (r > 0.93) return null;
+      if (r > 0.7 && rnd(n * 1.73) < (r - 0.7) * 3.2) return null;
+      const c = ramp(HORIZON, r);
+      const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
+      // under the rim it fades out before the last line, so the text there stays clean
+      const k = Math.max(0, Math.min(1, 1 - (y - yRim - 6) / 64));
+      return [c[0], c[1], c[2], Math.min(1, c[3] + 0.1) * k * 0.85, pick(Math.abs(lum + rnd(n) * 0.12))];
     });
   };
+
+  // copy the email address
+  for (const b of document.querySelectorAll('button[data-copy]')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { location.href = 'mailto:' + b.dataset.copy; return; }
+      b.textContent = t('Kopiert', 'Copied');
+      setTimeout(() => { b.textContent = t('Kopier', 'Copy'); }, 1800);
+    });
+  }
 
   // a warm glow in the top corner of a dark section
   const drawGlow = (cv) => {
