@@ -295,7 +295,15 @@ function build() {
     sideways[i] = Math.abs(T.x) > 0.35 ? 1 : 0;
   }
   const runs = [];
-  // phones get no rolls: the strip stays flat in the gutter
+  if (W < 900) {
+    // no sideways runs on a phone: roll once around every border between parts
+    for (const el of document.querySelectorAll('[data-side]')) {
+      const y = pageBox(el).top;
+      let k = 0;
+      while (k < count - 1 && -pts[k].y < y) k++;
+      if (k > 0 && k < count - 1) runs.push([k, k]);
+    }
+  }
   for (let i = 0; i < count && W >= 900;) {
     if (sideways[i]) {
       let j = i;
