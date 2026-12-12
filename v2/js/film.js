@@ -142,7 +142,7 @@ const MESH = (() => {
   const g = c.getContext('2d');
   function draw() {
     g.clearRect(0, 0, TW, TH);
-    g.fillStyle = 'rgb(255 138 61 / .1)';
+    g.fillStyle = 'rgb(79 124 255 / .1)';
     g.fillRect(0, 0, TW, TH);
     g.strokeStyle = 'rgb(240 238 232 / .95)';
     g.lineWidth = 3;
@@ -151,7 +151,7 @@ const MESH = (() => {
     g.moveTo(0, TH - 1.5); g.lineTo(TW, TH - 1.5);
     for (let x = 1.5; x < TW; x += CELL) { g.moveTo(x, 0); g.lineTo(x, TH); }
     g.stroke();
-    g.fillStyle = '#ff8a3d';
+    g.fillStyle = '#6f94ff';
     for (let x = 0; x < TW; x += CELL) {
       for (let y = 0; y <= TH; y += CELL) {
         const yy = Math.min(TH - 6, Math.max(0, y - 6));
@@ -220,7 +220,7 @@ const KINDS = {
 };
 KINDS.film.mat = new THREE.MeshStandardMaterial({ map: makeTex(FILM), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.05 });
 KINDS.code.mat = new THREE.MeshBasicMaterial({ map: makeTex(CODE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
-KINDS.mesh.mat = new THREE.MeshStandardMaterial({ map: makeTex(MESH), transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x332015 });
+KINDS.mesh.mat = new THREE.MeshStandardMaterial({ map: makeTex(MESH), transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x101c40 });
 KINDS.race.mat = new THREE.MeshBasicMaterial({ map: makeTex(RACE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
 const gateMats = [new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0x5a1a00, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2fe0c8, emissive: 0x0a3a34, roughness: 0.5 })];
 FILM.tex = KINDS.film.mat.map;

@@ -95,7 +95,7 @@
 
   // hero: a horizon drawn in characters, rising behind the bottom of the portrait.
   // Sub pages get the same horizon low in the corner.
-  const HORIZON = [[0, [11, 40, 110, 0.15]], [0.36, [11, 79, 174, 0.55]], [0.54, [...hex('#46c2d6'), 0.85]], [0.64, [...hex('#fff4e6'), 1]], [0.69, [...hex('#ffb07a'), 1]], [0.75, [...hex('#ff6b2c'), 0.95]], [0.83, [...hex('#e2361f'), 0.7]], [0.93, [120, 20, 10, 0]], [1, [0, 0, 0, 0]]];
+  const HORIZON = [[0, [11, 40, 110, 0.15]], [0.36, [11, 79, 174, 0.55]], [0.54, [...hex('#46c2d6'), 0.85]], [0.63, [...hex('#eef6ff'), 1]], [0.655, [...hex('#ff8a4a'), 1]], [0.68, [...hex('#7fa2ff'), 0.9]], [0.78, [...hex('#2f5cff'), 0.6]], [0.93, [10, 30, 120, 0]], [1, [0, 0, 0, 0]]];
   const hero = $('hero'), heroCv = $('heroAscii'), hasMe = !!hero?.querySelector('.me');
   let mx = 0, my = 0;
   const heroField = () => {
@@ -108,11 +108,13 @@
     const a = (-4 * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
     // phone: a flatter horizon under the face, so the portrait stays clean
     const flat = hasMe && phone;
+    // the bright rim sits just above the name, the calm inside is under the text
+    const y0 = flat ? hero.querySelector('.hin').offsetTop - 0.215 * h : 0;
     return (x, y, n) => {
       const dx = x - cx, dy = y - cy;
       const u = (dx * ca - dy * sa) / rx, v = (dx * sa + dy * ca) / ry;
       const q = (x - 0.5 * w - mx) / w;
-      const r = flat ? Math.max(0, 0.93 - ((y - 0.31 * h - my) / (0.4 * h)) * 0.93 + 0.3 * q * q) : Math.sqrt(u * u + v * v);
+      const r = flat ? Math.max(0, 0.93 - ((y - y0 - my) / (0.4 * h)) * 0.93 + 0.3 * q * q) : Math.sqrt(u * u + v * v);
       if (r > 0.93) return null;
       const c = ramp(HORIZON, r);
       const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
@@ -144,7 +146,7 @@
       if (r > 1) return null;
       const lit = Math.max(0, 0.55 + 0.6 * (dx - dy) - 0.35 * r * r);
       if (rnd(n * 3.7) > 0.35 + lit * 0.5) return null;
-      return [110, 30, 12, 0.45, pick(lit + rnd(n * 6.1) * 0.1)];
+      return [8, 18, 80, 0.45, pick(lit + rnd(n * 6.1) * 0.1)];
     });
   };
 
@@ -155,7 +157,7 @@
       const dx = (x - w * 0.92) / (w * 0.55), dy = (y + h * 0.05) / (h * 0.55);
       const r = Math.sqrt(dx * dx + dy * dy);
       if (r > 1) return null;
-      const c = ramp([[0, [...hex('#ffb07a'), 0.9]], [0.35, [...hex('#ff5a1f'), 0.7]], [0.7, [...hex('#8a1d0e'), 0.45]], [1, [40, 10, 5, 0]]], r);
+      const c = ramp([[0, [...hex('#b9ccff'), 0.9]], [0.35, [...hex('#2f5cff'), 0.7]], [0.7, [...hex('#13287a'), 0.45]], [1, [5, 10, 40, 0]]], r);
       if (rnd(n * 2.3) > 0.55 + (1 - r) * 0.4) return null;
       return [c[0], c[1], c[2], c[3] * 0.6, pick((1 - r) * 0.9 + rnd(n) * 0.15)];
     });
@@ -236,7 +238,7 @@
           if (cy === rows - 1 + 1) return [240, 238, 232, 0.5, '='];
           const ch = grid.get(cy * cols + cx);
           if (!ch) return null;
-          return ch === '.' ? [255, 138, 61, 0.55, ':'] : [244, 243, 239, 0.95, ch];
+          return ch === '.' ? [95, 135, 255, 0.6, ':'] : [244, 243, 239, 0.95, ch];
         });
       };
     },
@@ -265,7 +267,7 @@
           const v0 = lum[Math.min(ch - 1, Math.floor((y / h) * ch)) * cw + Math.min(cw - 1, Math.floor((x / w) * cw))];
           const v = v0 * (1 - noise) + rnd(n + f * 131) * noise;
           if (v < 0.08) return null;
-          const c = ramp([[0, [...hex('#8a2a10'), 0.6]], [0.6, [...hex('#ff8a6a'), 0.85]], [1, [...hex('#fff4e6'), 1]]], v);
+          const c = ramp([[0, [...hex('#1a2f8a'), 0.6]], [0.6, [...hex('#7d9dff'), 0.85]], [1, [...hex('#eef4ff'), 1]]], v);
           return [c[0], c[1], c[2], c[3], pick(v)];
         });
       };
@@ -347,7 +349,7 @@
         const edge = zl === -9 || zr === -9 || zu === -9 || zd === -9;
         const lit = Math.max(0, Math.min(1, 0.5 + z * 0.2 - gx * 7 - gy * 5));
         const v = edge ? 0.25 : 0.1 + lit * 0.9;
-        const col = ramp([[0, [...hex('#8a2a10'), 0.7]], [0.5, [...hex('#ff6a2b'), 0.9]], [1, [...hex('#fff4e6'), 1]]], v);
+        const col = ramp([[0, [...hex('#1a2f8a'), 0.7]], [0.5, [...hex('#4f7cff'), 0.9]], [1, [...hex('#eef4ff'), 1]]], v);
         return [col[0], col[1], col[2], col[3], FACE[Math.max(0, Math.min(FACE.length - 1, Math.round(v * (FACE.length - 1))))]];
       });
     };
