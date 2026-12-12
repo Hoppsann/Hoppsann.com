@@ -285,10 +285,13 @@ dialog .x{position:fixed;top:16px;right:16px}
   /* hero: portrait on top, name and text under it, all on the first screen */
   /* the portrait is its own block on top, the horizon of characters starts
      where it fades out, so it never lies across the face */
-  .hero{padding:0;grid-template-rows:auto 1fr auto;min-height:calc(100svh - 12px)}
-  .me{position:relative;grid-row:1;height:clamp(230px,calc(100svh - 420px),56svh);width:auto;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 72%,transparent 100%)}
+  /* the portrait starts under the top bar and fills the space down to the
+     name, so there is no empty gap on tall phones */
+  .hero{padding:0;grid-template-rows:minmax(230px,1fr) auto auto;min-height:calc(100svh - 12px)}
+  .me{position:relative;grid-row:1;height:auto;min-height:0;margin-top:58px;width:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 74%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 74%,transparent 100%)}
+  .me img{position:absolute;inset:0}
   .me img{object-position:50% 42%}
-  .hin{grid-row:2;align-self:end;padding:0 20px;margin-top:-6px}
+  .hin{grid-row:2;align-self:end;padding:0 20px;margin-top:-10px}
   .who{margin-bottom:8px}
   .hero h1{font-size:18.4vw}
   .hin .intro{font-size:16.5px;margin-top:14px}
