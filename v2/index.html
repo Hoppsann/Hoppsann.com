@@ -126,19 +126,25 @@
   <h2>Lab</h2>
   <p data-en="3D scanning, Gaussian splatting and physics in Blender. None of it is finished yet.">3D-skanning, Gaussian splatting og fysikk i Blender. Ingenting av dette er ferdig ennå.</p>
  </div>
- <div class="three up">
-  <figure class="lc">
-   <canvas class="ascii face" data-face aria-label="3D-skann av hodet mitt, tegnet med bokstaver" role="img"></canvas>
-   <figcaption><b data-en="3D scan of my head">3D-skann av hodet mitt</b><span data-en="Drawn with characters instead of pixels. Drag to turn it.">Tegnet med tegn i stedet for piksler. Dra for å snu det.</span><span class="m" data-en="3D scanning">3D-skanning</span></figcaption>
+ <div class="labg up">
+  <figure class="lab-main">
+   <div class="lab-stage">
+    <canvas class="ascii face" data-face aria-label="3D-skann av hodet mitt, tegnet med bokstaver. Dra for å snu det." role="img"></canvas>
+    <span class="lab-hint m" aria-hidden="true" data-en="drag to turn">dra for å snu</span>
+   </div>
+   <figcaption><b data-en="3D scan of my head">3D-skann av hodet mitt</b><span data-en="Every character is a point from the scan, and the light decides which character it becomes.">Hvert tegn er et punkt fra skannet, og lyset bestemmer hvilket tegn det blir.</span><span class="m" data-en="3D scanning">3D-skanning</span></figcaption>
   </figure>
-  <figure class="lc">
-   <canvas class="ascii" data-ascii="splat" aria-hidden="true"></canvas>
-   <figcaption><b>Gaussian splatting</b><span data-en="Scanning places and things and turning them into 3D scenes you can walk around in.">Skanner steder og ting og gjør dem om til 3D-scener man kan gå rundt i.</span><span class="m" data-en="in progress">under arbeid</span></figcaption>
-  </figure>
-  <figure class="lc">
-   <canvas class="ascii" data-ascii="boxes" aria-hidden="true"></canvas>
-   <figcaption><b data-en="Physics in Blender">Fysikk i Blender</b><span data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</span><span class="m">Blender</span></figcaption>
-  </figure>
+  <div class="lab-side">
+   <article class="lab-row" data-splat="/v2/splat/scene.json">
+    <div class="lab-box"><canvas class="ascii" data-ascii="splat" aria-hidden="true"></canvas></div>
+    <div class="lab-txt"><h3>Gaussian splatting</h3><p data-en="Scanning places and things and turning them into 3D scenes you can walk around in.">Skanner steder og ting og gjør dem om til 3D-scener man kan gå rundt i.</p><span class="m" data-en="in progress">under arbeid</span></div>
+   </article>
+   <article class="lab-row">
+    <div class="lab-box"><canvas class="ascii" data-ascii="boxes" aria-hidden="true"></canvas></div>
+    <div class="lab-txt"><h3 data-en="Physics in Blender">Fysikk i Blender</h3><p data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</p><span class="m">Blender</span></div>
+   </article>
+   <p class="lab-more"><span data-en="Also in the lab:">Også i laben:</span> <a href="/v2/lab/#resten" data-en="FPV, local AI, a VW Beetle and a sim rig">FPV, lokal AI, en VW Boble og en bilsimulator</a></p>
+  </div>
  </div>
  <div class="seeall up"><a class="btn light" href="/v2/lab/" data-en="The whole lab">Se hele laben</a></div>
 </section>

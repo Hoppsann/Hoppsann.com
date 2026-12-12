@@ -16,3 +16,66 @@
   .lc b{font-size:19px;margin-top:0}
   .lc figcaption span:not(.m){font-size:14.5px}
 }
+
+/* ---- front page: one big experiment, two notes beside it ---- */
+.labg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter);max-width:var(--wrap);margin:0 auto;width:100%;align-items:start}
+@media(min-width:1500px){.labg{max-width:1320px}}
+.lab-main{grid-column:1/span 7;margin:0}
+.lab-stage{position:relative}
+.lab-stage canvas{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--r);background:rgb(0 0 0/.28);box-shadow:0 0 0 1px rgb(255 255 255/.12);cursor:grab;pointer-events:auto}
+.lab-stage canvas:active{cursor:grabbing}
+.lab .lab-stage .lab-hint.m{position:absolute;left:12px;bottom:12px;padding:5px 9px 4px;border-radius:999px;background:rgb(6 10 28/.75);color:#aebbd8;pointer-events:none;transition:opacity .4s}
+.lab .lab-stage .lab-hint.gone{opacity:0}
+.lab-main figcaption{display:grid;gap:4px;margin-top:12px;max-width:52ch}
+.lab-main b,.lab-txt h3{font-size:var(--t-h3);font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
+.lab-main figcaption span:not(.m),.lab-txt p{color:#aebbd8;font-size:15.5px;line-height:1.45;margin:0}
+.lab .labg .m{color:var(--amber)}
+
+.lab-side{grid-column:8/span 5;display:grid}
+.lab-row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:start;padding:24px 0;border-top:1px solid rgb(255 255 255/.12)}
+.lab-row:first-child{border-top:0;padding-top:0}
+.lab-txt{display:grid;gap:6px;align-content:start}
+.lab-box{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:rgb(0 0 0/.28);box-shadow:0 0 0 1px rgb(255 255 255/.12)}
+.lab-box canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* the splat box becomes a button once a scene file exists */
+.lab-open{position:absolute;inset:0;display:flex;align-items:flex-end;padding:10px;border:0;border-radius:inherit;background:linear-gradient(transparent 45%,rgb(6 10 28/.85));color:#fff;font:600 14px/1.15 var(--sans);text-align:left;cursor:pointer}
+.lab-open:hover{color:var(--o)}
+.lab-open:focus-visible{outline-offset:-3px}
+.lab-txt .lab-link{justify-self:start;background:none;border:0;padding:6px 0;color:#fff;font:600 15.5px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.lab-txt .lab-link:hover{color:var(--o)}
+@media(hover:hover){.lab-row:hover h3{color:var(--o)}}
+
+/* ---- the splat viewer ---- */
+.splat-dlg{width:min(1200px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r);background:#05081a;color:#e4ebfa;overflow:hidden;box-shadow:0 0 0 1px rgb(255 255 255/.14)}
+.splat-dlg::backdrop{background:rgb(3 5 14/.78)}
+.splat-dlg canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.splat-dlg canvas:active{cursor:grabbing}
+.splat-dlg[open]{display:block}
+.splat-dlg .sbar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 12px 20px;pointer-events:none}
+.splat-dlg .sbar>*{pointer-events:auto}
+.splat-dlg .btn{min-height:44px;background:rgb(5 8 26/.6)}
+.splat-dlg .msg[hidden]{display:none}
+.splat-dlg .msg{position:absolute;inset:0;display:grid;place-items:center;color:#aebbd8;pointer-events:none}
+.splat-dlg .tip{position:absolute;left:20px;bottom:16px;color:#aebbd8;pointer-events:none}
+
+@media(max-width:900px){
+  .labg{grid-template-columns:1fr;gap:var(--s6,32px)}
+  .lab-main,.lab-side{grid-column:auto}
+  .lab-row{grid-template-columns:96px minmax(0,1fr);gap:16px;padding:16px 0}
+  .lab-row .lab-link{display:none}
+  .lab-open{font-size:13px;padding:8px}
+  .lab-row:first-child{padding-top:0}
+  .lab-main figcaption span:not(.m),.lab-txt p{font-size:14.5px}
+  .splat-dlg{width:100vw;height:100dvh;border-radius:0}
+}
+
+/* lab page: the splat card's box sits where its canvas used to */
+.lc .lab-box canvas{border-radius:0;box-shadow:none;background:none}
+.lc .lab-box{border-radius:16px}
+.lc .lab-txt,.lc figcaption .lab-link{justify-self:start}
+.lc figcaption .lab-link{background:none;border:0;padding:6px 0;color:#fff;font:600 15.5px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.lab-more{margin:0;padding-top:24px;border-top:1px solid rgb(255 255 255/.12);color:#aebbd8;font-size:15.5px;line-height:1.45}
+.lab-more a{color:#e4ebfa;text-underline-offset:3px}
+.lab-more a:hover{color:var(--o)}
+@media(max-width:900px){.lab-more{padding-top:16px;font-size:14.5px}}
