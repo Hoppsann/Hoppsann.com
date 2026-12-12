@@ -6,8 +6,8 @@
 // page it runs through (data-rib on each section):
 //   film  35mm film with the photos as frames
 //   code  lines of this file's source sticking out from the path
-//   mesh  a quad mesh like in Blender, with orange vertices
-//   race  an FPV racing line with gates to fly through
+//   mesh  a quad mesh like in Blender, with blue vertices
+//   drone a small FPV drone (a tiny whoop) flies the path, with a trail
 // Each sideways run gets one slow, full roll, and a small twist
 // wave runs along it while you scroll.
 //
@@ -134,7 +134,7 @@ const CODE = await (async () => {
   return { c, TW, TH, RH, ROWS, draw, widths, get count() { return lines.length; }, get cw() { return cw; }, set tex(t) { tex = t; }, scale: 1 };
 })();
 
-// ---------- mesh: quads, white edges, orange vertices ----------
+// ---------- mesh: quads, white edges, blue vertices ----------
 const MESH = (() => {
   const TW = 1024, TH = 256, CELL = 64;
   const c = document.createElement('canvas');
@@ -161,30 +161,6 @@ const MESH = (() => {
     dirty = true;
   }
   return { c, TW, TH, draw, scale: 1 };
-})();
-
-// ---------- racing line: neon edges, chevrons, like an FPV track ----------
-const RACE = (() => {
-  const TW = 1024, TH = 256;
-  const c = document.createElement('canvas');
-  c.width = TW; c.height = TH;
-  const g = c.getContext('2d');
-  function draw() {
-    g.clearRect(0, 0, TW, TH);
-    g.fillStyle = 'rgb(10 14 22 / .55)';
-    g.fillRect(0, 22, TW, TH - 44);
-    g.fillStyle = '#2fe0c8';
-    g.fillRect(0, 10, TW, 12);
-    g.fillRect(0, TH - 22, TW, 12);
-    g.strokeStyle = '#ff6a2b';
-    g.lineWidth = 16;
-    g.lineJoin = 'miter';
-    for (let x = 40; x < TW; x += 128) {
-      g.beginPath(); g.moveTo(x, 70); g.lineTo(x + 56, TH / 2); g.lineTo(x, TH - 70); g.stroke();
-    }
-    dirty = true;
-  }
-  return { c, TW, TH, draw, scale: 0.9 };
 })();
 
 // ---------- three ----------
@@ -216,18 +192,15 @@ const KINDS = {
   film: { src: FILM, mat: null },
   code: { src: CODE, mat: null },
   mesh: { src: MESH, mat: null },
-  race: { src: RACE, mat: null },
 };
 KINDS.film.mat = new THREE.MeshStandardMaterial({ map: makeTex(FILM), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.05 });
 KINDS.code.mat = new THREE.MeshBasicMaterial({ map: makeTex(CODE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
 KINDS.mesh.mat = new THREE.MeshStandardMaterial({ map: makeTex(MESH), transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x101c40 });
-KINDS.race.mat = new THREE.MeshBasicMaterial({ map: makeTex(RACE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
-const gateMats = [new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0x5a1a00, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2fe0c8, emissive: 0x0a3a34, roughness: 0.5 })];
 FILM.tex = KINDS.film.mat.map;
 CODE.tex = KINDS.code.mat.map;
 const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false });
 
-FILM.draw(); CODE.draw(); MESH.draw(); RACE.draw();
+FILM.draw(); CODE.draw(); MESH.draw();
 document.fonts?.ready.then(() => { FILM.draw(); CODE.draw(); schedule(); });
 
 let base = null;           // per sample: point, side vector, normal, twist, arc length
@@ -288,7 +261,7 @@ function ribAt() {
   return (y) => {
     let k = marks[0]?.kind || 'film';
     for (const m of marks) if (m.top <= y) k = m.kind;
-    return KINDS[k] ? k : 'film';
+    return KINDS[k] || k === 'drone' ? k : 'film';
   };
 }
 
@@ -373,7 +346,7 @@ function build() {
   }
 
   // split into stretches of the same material
-  for (const s of segs) { scene.remove(s.mesh, s.shadow, ...s.gates); s.geo.dispose(); }
+  for (const s of segs) { if (s.geo) { scene.remove(s.mesh, s.shadow); s.geo.dispose(); } }
   segs = [];
   const kindOf = ribAt();
   let k0 = 0, kind = kindOf(ys[0]);
@@ -385,6 +358,7 @@ function build() {
     k0 = k1; kind = kk;
   }
   writeVerts(-Infinity, Infinity, reduce ? 0 : scrollY * 0.002);
+  setupDrone();
   lastScroll = -1;
   dirty = true;
 }
@@ -430,11 +404,12 @@ function makeCodeSeg(k0, k1) {
   mesh.frustumCulled = false;
   const shadow = new THREE.Object3D();
   scene.add(mesh);
-  return { kind: 'code', k0, k1, geo, mesh, shadow, half: 0, gates: [], lineK: quads.map((q) => q.s), lines };
+  return { kind: 'code', k0, k1, geo, mesh, shadow, half: 0, lineK: quads.map((q) => q.s), lines };
 }
 
 function makeSeg(kind, k0, k1, arc) {
   if (kind === 'code') return makeCodeSeg(k0, k1);
+  if (kind === 'drone') return { kind, k0, k1, geo: null };
   const K = KINDS[kind];
   const count = k1 - k0 + 1;
   const half = (width * K.src.scale) / 2;
@@ -461,38 +436,169 @@ function makeSeg(kind, k0, k1, arc) {
   shadow.frustumCulled = false;
   shadow.position.set(18, -30, -120);
   shadow.renderOrder = -1;
-  shadow.visible = kind !== 'mesh' && kind !== 'race';
+  shadow.visible = kind !== 'mesh';
   scene.add(shadow, mesh);
-  // FPV: square gates the line flies through
-  const gates = [];
-  if (kind === 'race') {
-    const step = 560, size = half * 2 * 1.9, bar = Math.max(5, half * 0.16);
-    let next = arc[k0] + step * 0.5, n = 0;
-    for (let k = k0; k <= k1; k++) {
-      if (arc[k] < next || arc[k1] - arc[k] < step * 0.3) continue;
-      next += step;
-      const o = k * 11;
-      const grp = new THREE.Group();
-      const m = gateMats[n++ % 2];
-      const h = new THREE.BoxGeometry(size + bar, bar, bar), v = new THREE.BoxGeometry(bar, size + bar, bar);
-      for (const [geom, x, y] of [[h, 0, size / 2], [h, 0, -size / 2], [v, size / 2, 0], [v, -size / 2, 0]]) {
-        const b = new THREE.Mesh(geom, m);
-        b.position.set(x, y, 0);
-        grp.add(b);
-      }
-      // face the gate along the line: its normal is the tangent
-      const S = new THREE.Vector3(base[o + 3], base[o + 4], base[o + 5]);
-      const N = new THREE.Vector3(base[o + 6], base[o + 7], base[o + 8]);
-      const Tn = new THREE.Vector3().crossVectors(S, N).normalize();
-      grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(S, N, Tn));
-      grp.rotateZ(base[o + 9] + 0.3);
-      grp.position.set(base[o], base[o + 1], base[o + 2]);
-      grp.userData.k = k;
-      scene.add(grp);
-      gates.push(grp);
+  return { kind, k0, k1, geo, mesh, shadow, half };
+}
+
+// ---------- the drone ----------
+// A tiny whoop: four ducts, props, a canopy and a camera. It flies the
+// path through the FPV part: it sits a bit below the middle of the screen,
+// rolls with the path (so the twist becomes a barrel roll) and leaves two
+// thin trails from its back ducts.
+const drone = (() => {
+  const grp = new THREE.Group();
+  const duct = new THREE.MeshStandardMaterial({ color: 0x55627c, roughness: 0.35, metalness: 0.25, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
+  const rimM = new THREE.MeshStandardMaterial({ color: 0xc9d3e6, roughness: 0.4 });
+  const disc = new THREE.MeshBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x2f5cff, roughness: 0.35, emissive: 0x0a1a55 });
+  const grey = new THREE.MeshStandardMaterial({ color: 0x9aa6b8, roughness: 0.6 });
+  const prop = new THREE.MeshStandardMaterial({ color: 0xe8eef8, roughness: 0.4, transparent: true, opacity: 0.55 });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0xff5a1f, emissiveIntensity: 0.8 });
+  const props = [];
+  // local axes: x right, y up (thrust), nose towards -z
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.11, 28, 1, true), duct);
+    d.position.set(x * 0.31, 0, z * 0.31);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.016, 6, 28), rimM);
+    rim.rotation.x = Math.PI / 2; rim.position.set(x * 0.31, 0.055, z * 0.31);
+    const p = new THREE.Group();
+    // a blurred disc with two thin blades, like a spinning prop on video
+    const dc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 28), disc);
+    dc.rotation.x = -Math.PI / 2; p.add(dc);
+    for (const a of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.01, 0.04), prop);
+      b.position.set(Math.cos(a) * 0.1, 0, -Math.sin(a) * 0.1);
+      b.rotation.y = a; p.add(b);
     }
+    p.position.set(x * 0.31, 0.03, z * 0.31);
+    props.push(p);
+    grp.add(d, rim, p);
   }
-  return { kind, k0, k1, geo, mesh, shadow, half, gates };
+  for (const a of [Math.PI / 4, -Math.PI / 4]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.035, 0.06), grey);
+    arm.rotation.y = a; arm.position.y = -0.03; grp.add(arm);
+  }
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.32), blue);
+  canopy.position.set(0, 0.05, 0.02);
+  const cam = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.08), grey);
+  cam.position.set(0, 0.07, -0.17); cam.rotation.x = 0.4;
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), duct);
+  lens.rotation.x = Math.PI / 2 + 0.4; lens.position.set(0, 0.085, -0.22);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), orange);
+  led.position.set(0, 0.06, 0.2);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.22, 6), orange);
+  ant.position.set(0, 0.14, 0.2); ant.rotation.x = -0.6;
+  grp.add(canopy, cam, lens, led, ant);
+  grp.visible = false;
+  scene.add(grp);
+
+  // two trails, one from each back duct, as thin strips that face the screen
+  const M = 90;
+  const trails = [0, 1].map(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    const col = new Float32Array(M * 8);
+    for (let j = 0; j < M; j++) {
+      const u = j / (M - 1), a = (1 - u) ** 1.6 * 0.95;
+      // white-blue at the drone, deeper blue further back
+      const r = 0.62 - u * 0.45, g = 0.8 - u * 0.45, b = 1;
+      col.set([r, g, b, a, r, g, b, a], j * 8);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    const idx = [];
+    for (let j = 0; j < M - 1; j++) { const a = j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    geo.setIndex(idx);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    mesh.frustumCulled = false; mesh.visible = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  return { grp, props, trails, M, on: false, t: 0, bob: 0, size: 100, seg: null, at: new THREE.Vector3(), up: new THREE.Vector3(0, 0, 1) };
+})();
+
+// the path at arc length s: point, side and normal turned by the twist
+const _P = new THREE.Vector3(), _S = new THREE.Vector3(), _N = new THREE.Vector3();
+function atArc(s, k0, k1) {
+  let lo = k0, hi = k1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (base[mid * 11 + 10] < s) lo = mid + 1; else hi = mid; }
+  const kb = Math.max(k0 + 1, lo), ka = kb - 1;
+  const oa = ka * 11, ob = kb * 11;
+  const f = Math.max(0, Math.min(1, (s - base[oa + 10]) / Math.max(1e-3, base[ob + 10] - base[oa + 10])));
+  const L = (i) => base[oa + i] + (base[ob + i] - base[oa + i]) * f;
+  const th = L(9);
+  const c = Math.cos(th), sn = Math.sin(th);
+  _P.set(L(0), L(1), L(2));
+  _S.set(L(3) * c + L(6) * sn, L(4) * c + L(7) * sn, L(5) * c + L(8) * sn).normalize();
+  _N.set(L(6) * c - L(3) * sn, L(7) * c - L(4) * sn, L(8) * c - L(5) * sn).normalize();
+  return th;
+}
+
+function setupDrone() {
+  drone.seg = segs.find((s) => s.kind === 'drone') || null;
+  drone.size = innerWidth < 900 ? 58 : 128;
+  drone.grp.scale.setScalar(drone.size);
+  if (!drone.seg) { drone.on = false; drone.grp.visible = false; for (const t of drone.trails) t.visible = false; }
+}
+
+const _T = new THREE.Vector3(), _Q = new THREE.Vector3(), _W = new THREE.Vector3(), _Z = new THREE.Vector3(0, 0, 1);
+const _M4 = new THREE.Matrix4(), _q = new THREE.Quaternion();
+function flyDrone(sy, H) {
+  const sg = drone.seg;
+  if (!sg) return;
+  const { k0, k1 } = sg;
+  const s0 = base[k0 * 11 + 10], s1 = base[k1 * 11 + 10];
+  // the drone flies at about 60% down the screen
+  const target = sy + H * 0.6;
+  let lo = k0, hi = k1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid] < target) lo = mid + 1; else hi = mid; }
+  const kb = Math.max(k0 + 1, lo), ka = kb - 1;
+  const f = Math.max(0, Math.min(1, (target - ys[ka]) / Math.max(1e-3, ys[kb] - ys[ka])));
+  const sHead = Math.max(s0 + 1, Math.min(s1 - 1, base[ka * 11 + 10] + (base[kb * 11 + 10] - base[ka * 11 + 10]) * f));
+  const vis = sHead > s0 + 2 && -base[k0 * 11 + 1] < sy + H * 1.2 && -base[k1 * 11 + 1] > sy - H * 0.2;
+  drone.on = vis;
+  drone.grp.visible = vis;
+  for (const t of drone.trails) t.visible = vis;
+  if (!vis) return;
+
+  // pose: nose along the path, top along the turned normal, nose a little down
+  atArc(sHead, k0, k1);
+  const P = _P.clone(), S = _S.clone(), N = _N.clone();
+  atArc(Math.min(s1, sHead + 4), k0, k1);
+  _T.copy(_P).sub(P).normalize();
+  if (_T.lengthSq() < 0.5) _T.set(0, -1, 0);
+  _M4.makeBasis(S, N, _T.clone().negate());
+  drone.grp.quaternion.setFromRotationMatrix(_M4);
+  _q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.32);
+  drone.grp.quaternion.multiply(_q);
+  drone.at.copy(P).addScaledVector(N, drone.size * 0.15);
+  drone.up.copy(N);
+  drone.grp.position.copy(drone.at).addScaledVector(drone.up, drone.bob * drone.size);
+
+  // trails: start at the back ducts and run back along the path
+  const L = Math.min(sHead - s0, H * 1.1);
+  const wid = innerWidth < 900 ? 2.2 : 3.4;
+  drone.trails.forEach((tr, side) => {
+    const pos = tr.geometry.attributes.position.array;
+    const off = (side ? 1 : -1) * 0.31 * drone.size;
+    let px = 0, py = 0, pz = 0;
+    for (let j = 0; j < drone.M; j++) {
+      const s = sHead - (L * j) / (drone.M - 1);
+      atArc(s, k0, k1);
+      // a little behind the drone, from its back ducts, rolling with it
+      const x = _P.x + _S.x * off + _N.x * drone.size * 0.12;
+      const y = _P.y + _S.y * off + _N.y * drone.size * 0.12;
+      const z = _P.z + _S.z * off + _N.z * drone.size * 0.12;
+      if (j === 0) { px = x; py = y; pz = z; }
+      // the strip's width lies in the screen plane, across the trail
+      _Q.set(px - x, py - y, pz - z);
+      if (_Q.lengthSq() < 1e-6) _Q.set(0, 1, 0);
+      _W.crossVectors(_Q.normalize(), _Z).normalize().multiplyScalar(wid * (1 - (j / drone.M) * 0.6));
+      pos.set([x + _W.x, y + _W.y, z + _W.z, x - _W.x, y - _W.y, z - _W.z], j * 6);
+      px = x; py = y; pz = z;
+    }
+    tr.geometry.attributes.position.needsUpdate = true;
+  });
 }
 
 // ---------- per frame ----------
@@ -526,6 +632,7 @@ function update() {
   }
   writeVerts(T - 200, T + CH + 200, phase);
   for (const s of segs) {
+    if (!s.geo) continue;
     if (s.lineK) {
       let n = 0;
       while (n < s.lineK.length && s.lineK[n] < shown) n++;
@@ -534,8 +641,8 @@ function update() {
     }
     const q = Math.max(0, Math.min(s.k1, shown - 1) - s.k0);
     s.geo.setDrawRange(0, q * 6);
-    for (const gt of s.gates) gt.visible = gt.userData.k < shown;
   }
+  flyDrone(sy, H);
 
   // off-axis projection: eye in front of the viewport, frustum covering the canvas
   const near = 10, D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15));
@@ -551,6 +658,7 @@ function update() {
 // place the two edge vertices (and their normal) of each sample between page y `top` and `bottom`
 function writeVerts(top, bottom, phase) {
   for (const sg of segs) {
+    if (!sg.geo) continue;
     if (sg.lines) {
       // each line sticks out along the film's side vector, so the lines roll
       // around the path exactly like the film does
@@ -608,10 +716,18 @@ function writeVerts(top, bottom, phase) {
   }
 }
 
-function frame() {
+function frame(now) {
   requestAnimationFrame(frame);
   if (!segs.length) return;
   if (scrollY !== lastScroll) { lastScroll = scrollY; update(); dirty = true; }
+  if (drone.on && !reduce && now - drone.t > (innerWidth < 900 ? 40 : 25)) {
+    const dt = Math.min(0.1, (now - drone.t) / 1000);
+    drone.t = now;
+    for (const [i, p] of drone.props.entries()) p.rotation.y += (i % 2 ? -1 : 1) * dt * 38;
+    drone.bob = Math.sin(now * 0.004) * 0.06;
+    drone.grp.position.copy(drone.at).addScaledVector(drone.up, drone.bob * drone.size);
+    dirty = true;
+  }
   if (dirty) { renderer.render(scene, camera); dirty = false; }
 }
 
