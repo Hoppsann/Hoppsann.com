@@ -1,102 +1,80 @@
 // =========================================
-// RULLEN — hoppsann.com v2
-// Film strip that unrolls as you scroll, language toggle,
-// GitHub list, contact sheet and a small lightbox.
+// RULLEN — page behaviour (the 3D film lives in film.js)
+// language switch, frame counter dial, tilting objects,
+// GitHub list, light table and lightbox.
 // =========================================
 (() => {
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer:fine)').matches;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- language ----------
   const LKEY = 'hoppsann-lang';
   let lang = 'no';
+  const t = (no, en) => (lang === 'en' ? en : no);
+  const langBtn = $('lang');
   const setLang = (l) => {
     lang = l;
-    document.documentElement.lang = l === 'en' ? 'en' : 'no';
+    document.documentElement.lang = l;
     for (const el of document.querySelectorAll('[data-en]')) {
       if (el.dataset.no === undefined) el.dataset.no = el.innerHTML;
       el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.no;
     }
-    for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', b.dataset.l === l);
+    langBtn.setAttribute('aria-checked', l === 'en');
+    langBtn.setAttribute('aria-label', l === 'en' ? 'Norsk' : 'English');
+    $('dial').setAttribute('aria-label', t('Til toppen', 'Back to top'));
     try { localStorage.setItem(LKEY, l); } catch (e) { /* storage blocked */ }
     renderCode();
     updateShown();
   };
-  document.querySelector('.lang').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) setLang(b.dataset.l);
-  });
-  const t = (no, en) => (lang === 'en' ? en : no);
+  langBtn.addEventListener('click', () => setLang(lang === 'en' ? 'no' : 'en'));
 
-  // ---------- film strip ----------
-  const reel = $('reel');
-  const stops = [...reel.querySelectorAll('.stop')];
-  const f0 = $('f0'), f1 = $('f1'), f2 = $('f2'), mp = $('mp'), lamp = $('lamp'), tp = $('tp');
-  let L = 0, ticking = false;
-
-  const build = () => {
-    const W = reel.clientWidth;
-    const small = W < 700;
-    const gx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gx')) + 20;
-    const w = small ? 40 : 72;
-    const xOf = (s) => (s.classList.contains('R') ? W - gx : gx);
-    let d = `M${xOf(stops[0])} 0`;
-    stops.forEach((s, i) => {
-      const x = xOf(s), n = stops[i + 1], bottom = s.offsetTop + s.offsetHeight;
-      if (!n) { d += ` V${bottom - 60}`; return; }
-      const nx = xOf(n), y1 = bottom - 200, y2 = bottom + 20, k = small ? 70 : 110;
-      d += ` V${y1} C${x} ${y1 + k} ${nx} ${y2 - k} ${nx} ${y2}`;
-    });
-    for (const p of [f0, f1, f2, mp]) p.setAttribute('d', d);
-    f0.setAttribute('stroke-width', w);
-    f1.setAttribute('stroke-width', w * 0.8);
-    f1.setAttribute('stroke-dasharray', small ? '5 7' : '8 10');
-    f2.setAttribute('stroke-width', w * 0.56);
-    mp.setAttribute('stroke-width', w + 40);
-    L = mp.getTotalLength();
-    mp.style.strokeDasharray = L;
-    // edge print, like the text on the rebate of a real negative
-    let s = '', k = 1;
-    while (s.length * (small ? 4.9 : 6.6) < L) { s += `HOPPSANN 400  ▸ ${String(k).padStart(2, '0')}A     `; k++; }
-    tp.textContent = s;
-    tp.parentNode.setAttribute('font-size', small ? 8 : 11);
-    draw();
+  // ---------- frame counter dial ----------
+  let svg = '';
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const long = i % 5 === 0;
+    const r1 = 46, r2 = long ? 38 : 42;
+    svg += `<line x1="${50 + Math.sin(a) * r1}" y1="${50 - Math.cos(a) * r1}" x2="${50 + Math.sin(a) * r2}" y2="${50 - Math.cos(a) * r2}" stroke="#2b2a27" stroke-width="${long ? 1.6 : 0.8}"/>`;
+    if (long) svg += `<text x="${50 + Math.sin(a) * 31}" y="${50 - Math.cos(a) * 31 + 3}" font-size="8" text-anchor="middle" font-family="Geist Mono, monospace" fill="${i === 0 ? '#e2361f' : '#2b2a27'}">${i}</text>`;
+  }
+  $('ticks').innerHTML = svg;
+  const dial = $('dial');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    dial.style.setProperty('--rot', (max > 0 ? -(scrollY / max) * 300 : 0) + 'deg');
   };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  dial.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
-  const draw = () => {
-    ticking = false;
-    if (!L) return;
-    const r = reel.getBoundingClientRect();
-    const p = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.62 - r.top) / r.height));
-    mp.style.strokeDashoffset = L * (1 - p);
-    const pt = mp.getPointAtLength(L * p);
-    lamp.setAttribute('cx', pt.x);
-    lamp.setAttribute('cy', pt.y);
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
-  const ro = new ResizeObserver(() => requestAnimationFrame(build));
-  ro.observe(reel);
-
-  // frame counter in the top bar
-  const cnt = $('cnt');
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) cnt.textContent = e.target.dataset.n || '00A';
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  stops.forEach((s) => io.observe(s));
-  io.observe($('hero'));
-
-  // hero glow follows the pointer a little
+  // ---------- hero glow follows the pointer a little ----------
   const hero = $('hero');
-  if (!reduce && matchMedia('(pointer:fine)').matches) {
+  if (!reduce && fine) {
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5) * 40 + 'px');
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5) * 50 + 'px');
       hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5) * 30 + 'px');
     });
   }
 
-  // clock on the departure illustration
+  // ---------- objects tilt toward the pointer ----------
+  if (!reduce && fine) {
+    for (const el of document.querySelectorAll('[data-tilt]')) {
+      const sec = el.closest('section');
+      sec.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / innerWidth;
+        const y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+        el.style.setProperty('--ry', (x * 16).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg');
+      });
+      sec.addEventListener('pointerleave', () => { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
+    }
+  }
+
+  // ---------- clock on the Neste gadget ----------
   const clock = $('clock');
   const tick = () => { const d = new Date(); clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   tick(); setInterval(tick, 30000);
@@ -113,60 +91,59 @@
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
-  // ---------- small photo sets under the featured frames ----------
   const own = (n, alt) => ({ small: `/v2/img/${n}-800.webp`, big: `/v2/img/${n}-1600.webp`, alt });
   const SETS = {
-    ir: [own('opera', 'Operahuset fra vannet, infrarødt'), own('deichman', 'Deichman bibliotek, infrarødt'), own('tarn', 'To betongtårn mot svart himmel'), own('betong', 'Betongbalkonger, infrarødt')],
-    farge: [own('furu', 'Furu på berg med rosa lyng'), own('vindmolle', 'Vindmølle over turkis landskap'), own('vintertre', 'Hvitt tre mot dyp blå himmel')],
+    ir: [own('opera-maake', 'Operaen med en måke, infrarødt'), own('deichman', 'Deichman bibliotek, infrarødt'), own('tarn', 'To betongtårn mot svart himmel'), own('opera', 'Operaen fra vannet, infrarødt'), own('betong', 'Betongbalkonger, infrarødt')],
+    farge: [own('furu', 'Furu på berg med rosa lyng'), own('rosa-skog', 'Rosa skog'), own('vintertre', 'Hvitt tre mot dyp blå himmel'), own('vindmolle', 'Vindmølle over turkis landskap')],
   };
-  for (const el of document.querySelectorAll('.mini')) {
+  for (const el of document.querySelectorAll('.prints')) {
     const set = SETS[el.dataset.set];
-    el.style.gridTemplateColumns = `repeat(${set.length},minmax(0,1fr))`;
-    el.innerHTML = set.map((p, i) => `<button type="button" data-i="${i}" aria-label="${esc(p.alt)}"><img src="${p.small}" alt="" loading="lazy"></button>`).join('');
     el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) open(set, +b.dataset.i); });
   }
 
-  // ---------- contact sheet ----------
-  const sheet = $('sheet'), moreBtn = $('moreBtn'), shown = $('shown');
-  let photos = [own('fyr', 'Fyr mot blå himmel'), own('ku', 'Ku som beiter'), own('uthus', 'Rødt uthus ved en sti'), own('innsjo', 'Furuholme som speiler seg i vannet'), own('murbygg', 'Murbygård'), own('skyskraper', 'Skyskraper over gammel murfasade')];
+  // ---------- light table: strips of negatives ----------
+  const glass = $('glass'), moreBtn = $('moreBtn'), shown = $('shown');
+  let photos = [own('fyr', 'Fyr mot blå himmel'), own('ku', 'Ku som beiter'), own('uthus', 'Rødt uthus ved en sti'), own('innsjo', 'Furuholme som speiler seg i vannet'), own('murbygg', 'Murbygård'), own('skyskraper', 'Skyskraper over gammel murfasade'), own('vindmolle', 'Vindmølle i infrarødt'), own('opera', 'Operaen i infrarødt')];
   let count = 0;
-  const updateShown = () => { if (photos.length) shown.textContent = t(`${count} av ${photos.length} bilder`, `${count} of ${photos.length} photos`); };
-  const more = (n) => {
-    const next = photos.slice(count, count + n);
-    sheet.insertAdjacentHTML('beforeend', next.map((p, i) => `<button type="button" data-i="${count + i}" aria-label="${esc(p.alt || 'Bilde ' + (count + i + 1))}"><img src="${p.small}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${p.big}'"><span class="n m">${String(count + i + 1).padStart(3, '0')}</span></button>`).join(''));
-    count += next.length;
+  const per = () => (innerWidth < 900 ? 3 : 6);
+  function updateShown() { if (photos.length) shown.textContent = t(`${count} av ${photos.length} bilder`, `${count} of ${photos.length} photos`); }
+  const more = (rows) => {
+    const n = per();
+    let html = '';
+    for (let r = 0; r < rows && count < photos.length; r++) {
+      const next = photos.slice(count, count + n);
+      const a = (Math.sin(count * 1.7) * 1.1).toFixed(2);
+      html += `<div class="strip" style="--a:${a}deg">` + next.map((p, i) => `<button type="button" data-i="${count + i}" aria-label="${esc(p.alt || t('Bilde', 'Photo') + ' ' + (count + i + 1))}"><img src="${p.small}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${p.big}'"><span class="n m">${String(count + i + 1).padStart(2, '0')}A</span></button>`).join('') + '</div>';
+      count += next.length;
+    }
+    glass.insertAdjacentHTML('beforeend', html);
     moreBtn.hidden = count >= photos.length;
     updateShown();
-    requestAnimationFrame(build);
   };
-  sheet.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) open(photos, +b.dataset.i); });
-  moreBtn.addEventListener('click', () => more(24));
+  glass.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) open(photos, +b.dataset.i); });
+  moreBtn.addEventListener('click', () => more(4));
   fetch('/data/photos.json').then((r) => r.json()).then((d) => {
     photos = photos.concat((d.photos || []).map((p) => ({ small: p.thumb || '/img/gallery/thumbs/' + p.src.split('/').pop().replace(/\.[^.]+$/, '') + '.webp', big: p.src, alt: '' })));
-  }).catch(() => {}).finally(() => more(14));
+  }).catch(() => {}).finally(() => more(3));
 
   // ---------- code from GitHub ----------
-  const EXTRA = [
-    { name: 'Imposter', homepage: 'https://imposter.hoppsann.com' },
-  ];
+  const EXTRA = [{ name: 'Imposter', homepage: 'https://imposter.hoppsann.com' }];
   const OVERRIDES = { 'interactive-story': 'https://interactive-story.hoppsann.com' };
-  const COLORS = { JavaScript: '#f1e05a', TypeScript: '#3178c6', HTML: '#e34c26', CSS: '#663399', Python: '#3572A5', Lua: '#000080', 'C#': '#178600', GDScript: '#355570' };
+  const COLORS = { JavaScript: '#e0c834', TypeScript: '#3178c6', HTML: '#e34c26', CSS: '#663399', Python: '#3572A5', Lua: '#000080', 'C#': '#178600', GDScript: '#355570' };
   const HIDE = ['Hoppsann.com'];
   let repos = null;
   const CK = 'hoppsann-repos-v2';
-  const renderCode = () => {
+  function renderCode() {
     if (!repos) return;
-    const el = $('code');
-    const rows = EXTRA.concat(repos).filter((r) => !HIDE.includes(r.name)).map((r) => {
-      const url = OVERRIDES[r.name] || r.homepage || r.html_url;
+    const rows = EXTRA.concat(repos).filter((r) => !HIDE.includes(r.name)).slice(0, 9).map((r) => {
       const live = OVERRIDES[r.name] || r.homepage;
-      return `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b><span class="ln m">${r.language ? `<i style="--c:${COLORS[r.language] || '#777'}"></i>${esc(r.language)}` : ''}${live ? ' · ' + t('live', 'live') : ''} ↗</span>${r.description ? `<p>${esc(r.description)}</p>` : ''}</a>`;
+      const url = live || r.html_url;
+      return `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b><span class="ln m">${r.language ? `<i style="--c:${COLORS[r.language] || '#888'}"></i>${esc(r.language)}` : ''}${live ? (r.language ? ' · ' : '') + t('i drift', 'live') : ''} ↗</span>${r.description ? `<p>${esc(r.description)}</p>` : ''}</a>`;
     });
-    rows.push(`<a href="https://github.com/Hoppsann" target="_blank" rel="noopener"><b>github.com/Hoppsann</b><span class="ln m">${t('alt', 'all')} ↗</span></a>`);
-    el.innerHTML = rows.join('');
-    requestAnimationFrame(build);
-  };
-  const keep = (list) => list.filter((r) => !r.fork).sort((a, b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''));
+    $('code').innerHTML = rows.join('');
+    $('repoN').textContent = t(`${rows.length} oppføringer`, `${rows.length} entries`);
+  }
+  const keep = (l) => l.filter((r) => !r.fork).sort((a, b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''));
   (async () => {
     try {
       const c = JSON.parse(sessionStorage.getItem(CK));
