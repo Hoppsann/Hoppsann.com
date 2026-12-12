@@ -10,16 +10,17 @@
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/v2/fonts/BodoniModa-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/v2/img/meg-1400.webp" as="image">
 <link rel="stylesheet" href="/v2/css/rullen.css">
 <link rel="modulepreload" href="/v2/vendor/three.core.min.js">
 </head>
 <body>
-<a class="skip" href="#innhold" data-en="Skip to contents">Hopp til innhold</a>
+<a class="skip" href="#foto" data-en="Skip to the work">Hopp til arbeidet</a>
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header class="top">
- <span class="chip"><a class="logo hop" href="#" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></a></span>
- <nav class="chip" aria-label="Snarveier"><a href="#neste" data-en="Work">Arbeid</a><a href="#kontaktark" data-en="Photos">Foto</a><a href="#om" data-en="About">Om</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a></nav>
+ <span class="chip"><a class="logo hop" href="/?new" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></a></span>
+ <nav class="chip" aria-label="Snarveier"><a href="#foto" data-en="Photo">Foto</a><a href="#kode" data-en="Code">Kode</a><a href="#fpv">FPV</a><a href="#lab">Lab</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a></nav>
  <span class="chip"><button class="sw" id="lang" type="button" role="switch" aria-checked="false" aria-label="English"><span class="no">NO</span><i class="tr"></i><span class="en">EN</span></button></span>
 </header>
 
@@ -27,133 +28,126 @@
  <svg viewBox="0 0 100 100" aria-hidden="true"><g id="ticks"></g><circle cx="50" cy="50" r="19" fill="#d9d7d1" stroke="#9c9a94"/><circle cx="50" cy="50" r="13" fill="none" stroke="#b5b3ad" stroke-dasharray="1.5 1.5" stroke-width="4"/></svg>
 </button>
 
-<section class="hero" id="hero">
- <div class="glow"></div><div class="dots"></div><canvas class="ascii" id="heroAscii" aria-hidden="true"></canvas>
+<section class="hero" id="hero" data-rib="film">
+ <div class="glow"></div>
+ <figure class="me"><img src="/v2/img/meg-1400.webp" srcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" sizes="(max-width:900px) 90vw, 46vw" alt="Even, svart-hvitt portrett med briller og krøllete hår" width="1400" height="1867" fetchpriority="high"></figure>
+ <canvas class="ascii" id="heroAscii" aria-hidden="true"></canvas>
  <div class="row up"><h1 class="hop" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></h1></div>
- <div class="row up say"><p data-en="I make<br>things.">Jeg lager<br>ting.</p></div>
+ <div class="row up say">
+  <p class="big" data-en="I make<br>things.">Jeg lager<br>ting.</p>
+  <p class="intro" data-en="I'm Even. I take photos, write code and build things in 3D. I'm looking for a job in frontend or something visual.">Jeg heter Even. Jeg tar bilder, koder og bygger ting i 3D. Nå ser jeg etter jobb innen frontend eller noe visuelt.</p>
+  <div class="acts"><a class="btn o" href="mailto:contact@hoppsann.com" data-en="Send an email">Send en e-post</a><a class="btn ghost" href="#foto" data-en="See the work ↓">Se arbeidet ↓</a></div>
+ </div>
  <div class="row up foot m"><div data-en="Even Bjerke Pettersen<br>Roll 01, 2026">Even Bjerke Pettersen<br>Rull 01, 2026</div><div data-en="Photo, film, 3D and code.<br>Some of it gets finished.">Foto, film, 3D og kode.<br>Noe av det blir ferdig.</div></div>
 </section>
 
-<section class="paper idx" id="innhold">
- <div class="dev up">
-  <div class="hd"><span class="brand">HOPPSANN</span><span class="m" data-en="contents 1">innhold 1</span></div>
-  <div class="lcd"><span class="m" data-en="ON THIS ROLL">PÅ DENNE RULLEN</span><br><b data-en="07 FRAMES">07 BILDER</b></div>
-  <ol>
-   <li><a href="#neste"><span class="m">01</span><span class="nm">Neste<small data-en="Trip planner with live buses">Reiseplanlegger med bussene i sanntid</small></span><span class="led m"><i></i><span data-en="live">i drift</span></span></a></li>
-   <li><a href="#operaen"><span class="m">02</span><span class="nm" data-en="The Opera in infrared<small>Architecture, black and white</small>">Operaen i infrarødt<small>Arkitektur, svart-hvitt</small></span><span class="led m"><i></i><span data-en="done">ferdig</span></span></a></li>
-   <li><a href="#farger"><span class="m">03</span><span class="nm" data-en="Infrared in colour<small>Pink trees, teal skies</small>">Infrarødt i farger<small>Rosa trær, turkis himmel</small></span><span class="led m"><i></i><span data-en="done">ferdig</span></span></a></li>
-   <li><a href="#kode"><span class="m">04</span><span class="nm" data-en="Code<small>Everything else on GitHub</small>">Kode<small>Alt annet på GitHub</small></span><span class="led m"><i></i><span data-en="ongoing">løpende</span></span></a></li>
-   <li><a href="#morkerommet"><span class="m">05</span><span class="nm" data-en="The darkroom<small>Unfinished things</small>">Mørkerommet<small>Ting som ikke er ferdige</small></span><span class="led m"><i class="off"></i><span data-en="drying">tørker</span></span></a></li>
-   <li><a href="#kontaktark"><span class="m">06</span><span class="nm" data-en="Contact sheet<small>All the photos</small>">Kontaktark<small>Alle bildene</small></span><span class="led m"><i></i><span data-en="done">ferdig</span></span></a></li>
-   <li><a href="#om"><span class="m">07</span><span class="nm" data-en="About me<small>And how to reach me</small>">Om meg<small>Og hvordan du når meg</small></span><span class="led m"><i></i><span>hei</span></span></a></li>
-  </ol>
-  <div class="grille"></div>
- </div>
-</section>
-
-<section class="paper poster" id="neste" data-side="L">
+<!-- 01 FOTO: the ribbon is film here -->
+<section class="sec paper" id="foto" data-side="L" data-rib="film">
  <span class="num" aria-hidden="true">01</span>
- <div class="obj up">
-  <div class="gadget tilt" data-tilt>
-   <div class="lcd" role="img" aria-label="Illustrasjon av avgangene i Neste"><div class="h"><span>JERNBANETORGET</span><span id="clock">--:--</span></div>
-    <div class="r"><em>5</em><span>Sognsvann</span><span data-en="now">nå</span></div><div class="r"><em>31</em><span>Fornebu</span><span>3 min</span></div><div class="r"><em>12</em><span>Majorstuen</span><span>7 min</span></div><div class="r"><em>L2</em><span>Ski</span><span>11 min</span></div></div>
-   <div class="ctl"><button class="knob" type="button" aria-label="Pynt"></button><div class="grille"></div></div>
-   <div class="ft m"><span>NESTE</span><span>transport 1</span></div>
-  </div>
-  <div class="cast"></div>
+ <div class="sh up">
+  <div class="tag m"><b>01</b><span data-en="Photo · top 3">Foto · topp 3</span><span id="photoN"></span></div>
+  <h2 data-en="Photo">Foto</h2>
+  <p data-en="Mostly infrared and architecture. Places I know, in a light you can't see.">Mest infrarødt og arkitektur. Steder jeg kjenner, i et lys man ikke ser.</p>
  </div>
- <div class="txt up">
-  <div class="tag m"><b>01</b><span data-en="Web app · in use">Webapp · i drift</span></div>
-  <p data-en="A trip planner that shows the buses around you in real time, with data from Entur. I made it because I just wanted to know when the next bus leaves, without waiting for a big app to load.">En reiseplanlegger som viser bussene rundt deg i sanntid, med data fra Entur. Jeg lagde den fordi jeg bare ville vite når neste buss går, uten å vente på at en stor app skal laste.</p>
-  <dl class="facts"><dt data-en="data">data</dt><dd>Entur</dd><dt data-en="built with">laget med</dt><dd>HTML, CSS, JavaScript</dd><dt data-en="address">adresse</dt><dd>transport.hoppsann.com</dd></dl>
-  <div class="keys"><a class="key" href="https://transport.hoppsann.com" target="_blank" rel="noopener" data-en="Try Neste ↗">Prøv Neste ↗</a></div>
+ <div class="three up prints3">
+  <a class="pc" href="/v2/foto/#ir" style="--r:-2deg">
+   <span class="ph"><img src="/v2/img/opera-maake-800.webp" alt="Operaen med en måke, infrarødt svart-hvitt" loading="lazy" width="800" height="600"></span>
+   <span class="cap"><b data-en="The Opera in infrared">Operaen i infrarødt</b><span class="m" data-en="5 photos · black and white">5 bilder · svart-hvitt</span></span>
+  </a>
+  <a class="pc" href="/v2/foto/#farger" style="--r:1.5deg">
+   <span class="ph"><img src="/v2/img/rosa-skog-800.webp" alt="Rosa skog mot turkis himmel, fargeinfrarødt" loading="lazy" width="600" height="800"></span>
+   <span class="cap"><b data-en="Infrared in colour">Infrarødt i farger</b><span class="m" data-en="4 photos · pink and teal">4 bilder · rosa og turkis</span></span>
+  </a>
+  <a class="pc" href="/v2/foto/#varme" style="--r:-1deg">
+   <span class="ph"><img src="/v2/img/fyr-800.webp" alt="Fyrtårn mot blå himmel" loading="lazy" width="600" height="800"></span>
+   <span class="cap"><b data-en="Warm colours">Varme farger</b><span class="m" data-en="6 photos · colour">6 bilder · farger</span></span>
+  </a>
  </div>
- <h2 class="vt up">Neste</h2>
+ <div class="seeall up"><a class="btn" href="/v2/foto/" data-en="See all photos →">Se alle bildene →</a></div>
 </section>
 
-<section class="paper poster R" id="operaen" data-side="R">
+<!-- 02 KODE: the ribbon turns into punched tape -->
+<section class="sec ink" id="kode" data-side="R" data-rib="tape">
  <span class="num" aria-hidden="true">02</span>
- <h2 class="vt up" data-en="Opera">Operaen</h2>
- <div class="txt up">
-  <div class="tag m"><b>02</b><span data-en="Infrared · black and white">Infrarødt · svart-hvitt</span></div>
-  <p data-en="In infrared the sky goes black and white buildings almost start to glow. I've walked around the Opera, Deichman and the concrete in Oslo to see places I know in a light I can't see.">I infrarødt blir himmelen svart, og hvite bygg begynner nesten å lyse. Jeg har gått rundt Operaen, Deichman og betongen i Oslo for å se steder jeg kjenner i et lys jeg ikke kan se.</p>
-  <dl class="facts"><dt data-en="places">steder</dt><dd data-en="The Opera, Deichman, Oslo">Operaen, Deichman, Oslo</dd><dt data-en="edit">etterarbeid</dt><dd>Photoshop</dd></dl>
-  <div class="keys"><a class="key w" href="#kontaktark" data-en="See all photos">Se alle bildene</a></div>
+ <canvas class="ascii" data-ascii="glow" aria-hidden="true"></canvas>
+ <div class="sh up">
+  <div class="tag m"><b>02</b><span data-en="Code · top 3">Kode · topp 3</span><span id="repoN"></span></div>
+  <h2 data-en="Code">Kode</h2>
+  <p data-en="Apps and games that run in the browser.">Apper og spill som kjører i nettleseren.</p>
  </div>
- <div class="obj up">
-  <div class="prints" data-set="ir">
-   <figure class="print p1" style="--ar:3/4"><button type="button" data-i="1"><img src="/v2/img/deichman-800.webp" alt="Deichman bibliotek i infrarødt" loading="lazy" width="600" height="800"></button></figure>
-   <figure class="print p2" style="--ar:3/4"><button type="button" data-i="2"><img src="/v2/img/tarn-800.webp" alt="To betongtårn mot svart himmel" loading="lazy" width="600" height="800"></button></figure>
-   <figure class="print p3"><button type="button" data-i="0"><span class="duo"><img src="/v2/img/opera-maake-1600.webp" srcset="/v2/img/opera-maake-800.webp 800w, /v2/img/opera-maake-1600.webp 1600w" sizes="(max-width:900px) 70vw, 380px" alt="Operaen med en måke, infrarødt" loading="lazy" width="800" height="600"></span></button><figcaption class="m"><span>02A</span><span data-en="Opera, Bjørvika">Operaen, Bjørvika</span></figcaption></figure>
-  </div>
+ <div class="three up">
+  <a class="cc" href="https://transport.hoppsann.com" target="_blank" rel="noopener">
+   <span class="shot phone"><b aria-hidden="true">Neste</b><img src="/v2/img/kode/neste.webp" alt="Neste på mobil: kart over Norge med kjøretøy i sanntid og en reise fra Oslo S til Oslo lufthavn" loading="lazy" width="700" height="1400"></span>
+   <span class="cap"><b>Neste</b><span data-en="A trip planner with every bus and train on a live map, with data from Entur.">Reiseplanlegger med alle bussene og togene på et kart i sanntid, med data fra Entur.</span><span class="m">JavaScript · Entur · Mapbox · <span data-en="live">i drift</span> ↗</span></span>
+  </a>
+  <a class="cc" href="https://250.hoppsann.com" target="_blank" rel="noopener">
+   <span class="shot"><img src="/v2/img/kode/linje-250.webp" alt="Linje 250: grønn buss i snøen foran boligblokker" loading="lazy" width="1200" height="750"></span>
+   <span class="cap"><b data-en="Route 250">Linje 250</b><span data-en="An arcade game where you drive the 250 bus from Sætre to Nationaltheatret. The route is real data from Entur, Kartverket and OpenStreetMap, shrunk from 45 to 8 km.">Arkadespill der du kjører buss 250 fra Sætre til Nationaltheatret. Ruta er ekte data fra Entur, Kartverket og OpenStreetMap, krympet fra 45 til 8 km.</span><span class="m">Three.js · <span data-en="game">spill</span> ↗</span></span>
+  </a>
+  <a class="cc" href="https://grand-theft-art.hoppsann.com" target="_blank" rel="noopener">
+   <span class="shot"><img src="/v2/img/kode/grand-theft-art.webp" alt="Grand Theft Art: en vakt i døra til et rødt bygdemuseum" loading="lazy" width="1200" height="750"></span>
+   <span class="cap"><b>Grand Theft Art</b><span data-en="A first-person sneaking game. Steal real paintings by painting a copy with the mouse and swapping it while no guard is looking.">Snikespill i førsteperson. Du stjeler ekte malerier ved å male en kopi med musa og bytte den ut mens ingen vakter ser.</span><span class="m">Three.js · <span data-en="game">spill</span> ↗</span></span>
+  </a>
  </div>
+ <div class="seeall up"><a class="btn light" href="/v2/kode/" data-en="See all the code →">Se all koden →</a></div>
 </section>
 
-<section class="paper poster" id="farger" data-side="L">
+<!-- 03 FPV: the ribbon turns into a racing line with gates -->
+<section class="sec fpv" id="fpv" data-side="L" data-rib="race">
  <span class="num" aria-hidden="true">03</span>
- <div class="obj up">
-  <div class="prints fan" data-set="farge">
-   <figure class="print f1" style="--ar:3/4"><button type="button" data-i="0"><img src="/v2/img/furu-800.webp" alt="Furu på berg med rosa lyng" loading="lazy" width="600" height="800"></button></figure>
-   <figure class="print f2" style="--ar:3/4"><button type="button" data-i="1"><img src="/v2/img/rosa-skog-800.webp" alt="Rosa skog sett nedenfra mot turkis himmel" loading="lazy" width="600" height="800"></button><figcaption class="m"><span>03A</span><span data-en="pink forest">rosa skog</span></figcaption></figure>
-   <figure class="print f3" style="--ar:3/4"><button type="button" data-i="2"><img src="/v2/img/vintertre-800.webp" alt="Hvitt tre mot dyp blå himmel" loading="lazy" width="600" height="800"></button></figure>
-  </div>
+ <div class="sh up">
+  <div class="tag m"><b>03</b><span data-en="FPV drone">FPV-drone</span></div>
+  <h2>FPV</h2>
+  <p data-en="I fly FPV, both a tiny whoop in real life and in a simulator. The whoop footage is rough, the simulator shows what I can do.">Jeg flyr FPV, både en tinywhoop i virkeligheten og i simulator. Whoop-videoene er grove, simulatoren viser hva jeg får til.</p>
  </div>
- <div class="txt up">
-  <div class="tag m"><b>03</b><span data-en="Colour infrared">Fargeinfrarødt</span></div>
-  <p data-en="Leaves reflect infrared light. In the edit, green turns pink and the sky turns teal. It's the same forest you'd walk through, just in the wrong colours.">Blader reflekterer infrarødt lys. I etterarbeidet blir grønt rosa og himmelen turkis. Det er den samme skogen du går tur i, bare i feil farger.</p>
-  <dl class="facts"><dt data-en="subjects">motiv</dt><dd data-en="Trees, heather, a wind turbine">Trær, lyng, en vindmølle</dd></dl>
+ <div class="two up">
+  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m" aria-hidden="true"><span>TINYWHOOP</span><span class="rec">● REC</span><span>3.7V</span><span>00:00</span></span></div><figcaption><b>Tinywhoop</b><span class="m" data-en="video coming">video kommer</span></figcaption></figure>
+  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m" aria-hidden="true"><span data-en="SIMULATOR">SIMULATOR</span><span class="rec">● REC</span><span>16.8V</span><span>00:00</span></span></div><figcaption><b data-en="Simulator">Simulator</b><span class="m" data-en="video coming">video kommer</span></figcaption></figure>
  </div>
- <h2 class="vt up" data-en="Colour">Farger</h2>
 </section>
 
-<section class="paper poster R" id="kode" data-side="R">
+<!-- 04 LAB: the ribbon turns into a 3D mesh -->
+<section class="sec lab" id="lab" data-side="R" data-rib="mesh">
  <span class="num" aria-hidden="true">04</span>
- <h2 class="vt up" data-en="Code">Kode</h2>
- <div class="txt up">
-  <div class="tag m"><b>04</b><span>GitHub</span></div>
-  <p data-en="Everything else I've coded is on GitHub. Some are school projects, some are things I just had to try. The list updates itself.">Alt annet jeg har kodet ligger på GitHub. Noe er skoleprosjekter, noe er ting jeg bare måtte prøve. Lista oppdaterer seg selv.</p>
-  <div class="keys"><a class="key w" href="https://github.com/Hoppsann" target="_blank" rel="noopener">github.com/Hoppsann ↗</a></div>
+ <div class="sh up">
+  <div class="tag m"><b>04</b><span data-en="Lab · not finished">Lab · ikke ferdig</span></div>
+  <h2 data-en="3D and the rest">3D og resten</h2>
+  <p data-en="Things I'm still working on. Not finished, but on their way.">Ting jeg fortsatt holder på med. Ikke ferdige, men på vei.</p>
  </div>
- <div class="obj up">
-  <div class="leaf tilt" data-tilt><div class="hd m"><span data-en="MANUAL · CODE">BRUKSANVISNING · KODE</span><span id="repoN"></span></div><div id="code"></div></div>
-  <div class="cast"></div>
+ <div class="three up">
+  <figure class="lc">
+   <canvas class="ascii face" data-face aria-label="3D-skann av hodet mitt, tegnet med bokstaver" role="img"></canvas>
+   <figcaption><b data-en="3D scan of my head">3D-skann av hodet mitt</b><span data-en="Drawn with characters instead of pixels. Drag to turn it.">Tegnet med tegn i stedet for piksler. Dra for å snu det.</span><span class="m" data-en="3D scanning">3D-skanning</span></figcaption>
+  </figure>
+  <figure class="lc">
+   <canvas class="ascii" data-ascii="splat" aria-hidden="true"></canvas>
+   <figcaption><b>Gaussian splatting</b><span data-en="Scanning places and things and turning them into 3D scenes you can walk around in.">Skanner steder og ting og gjør dem om til 3D-scener man kan gå rundt i.</span><span class="m" data-en="in progress">under arbeid</span></figcaption>
+  </figure>
+  <figure class="lc">
+   <canvas class="ascii" data-ascii="boxes" aria-hidden="true"></canvas>
+   <figcaption><b data-en="Physics in Blender">Fysikk i Blender</b><span data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</span><span class="m">Blender</span></figcaption>
+  </figure>
  </div>
+ <div class="seeall up"><a class="btn light" href="/v2/lab/" data-en="See the whole lab →">Se hele laben →</a></div>
 </section>
 
-<section class="room" id="morkerommet" data-side="R">
- <span class="num" aria-hidden="true">05</span>
+<!-- 05 OM: back to film -->
+<section class="sec paper about" id="om" data-side="L" data-rib="film">
  <div class="up">
-  <div class="tag m" style="color:#e9b6a6"><b style="color:#ff7a55">05</b><span data-en="Not finished">Ikke ferdig</span></div>
-  <h2 data-en="The darkroom">Mørkerommet</h2>
-  <p class="intro" data-en="Things hanging up to dry. Not finished, but on their way. Hover to see them in daylight.">Ting som henger til tørk. Ikke ferdige, men på vei. Hold over for å se dem i dagslys.</p>
-  <div class="line">
-   <div class="hang" style="--a:-3deg" tabindex="0"><div class="pp"><img src="/v2/img/deichman-800.webp" alt="" loading="lazy"><span class="m" data-en="3D scanning">3D-skanning</span><h4>Gaussian splatting</h4><p data-en="Scanning places and things and turning them into 3D scenes you can walk around in.">Skanner steder og ting og gjør dem om til 3D-scener man kan gå rundt i.</p></div></div>
-   <div class="hang" style="--a:2deg" tabindex="0"><div class="pp"><img src="/v2/img/betong-800.webp" alt="" loading="lazy"><span class="m">Blender</span><h4 data-en="Physics simulations">Fysikk-simuleringer</h4><p data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</p></div></div>
-   <div class="hang" style="--a:-1.5deg" tabindex="0"><div class="pp"><img src="/v2/img/furu-800.webp" alt="" loading="lazy"><span class="m" data-en="Local AI">Lokal AI</span><h4>ComfyUI, LM Studio</h4><p data-en="I try new models whenever I get the chance.">Jeg tester nye modeller når jeg får sjansen.</p></div></div>
-   <div class="hang" style="--a:3.5deg" tabindex="0"><div class="pp"><img src="/v2/img/uthus-800.webp" alt="" loading="lazy"><span class="m" data-en="Garage">Garasjen</span><h4 data-en="VW Beetle, about 1968">VW Boble, ca. 1968</h4><p data-en="I've done a little work on it. Not much yet.">Har skrudd litt på den. Ikke så mye ennå.</p></div></div>
-  </div>
+  <div class="tag m"><b>05</b><span data-en="About">Om meg</span></div>
+  <p class="lead" data-en="I'm Even, and I go by Hoppsann everywhere. I come up with a lot of ideas, but what I like most is actually making things.">Jeg heter Even og heter Hoppsann overalt på nett. Jeg finner på mange ideer, men det jeg liker aller best er å faktisk lage ting.</p>
+  <p data-en="I started with Blender because I wanted to make visual effects. These days I mostly make websites, apps and photos. On the side I have a sim rig and a VW Beetle from around 1968 that I've worked on a little.">Jeg begynte med Blender fordi jeg ville lage visuelle effekter. I dag lager jeg mest nettsider, apper og bilder. Ved siden av har jeg en bilsimulator og en VW Boble fra rundt 1968 som jeg har skrudd litt på.</p>
  </div>
+ <dl class="tools up m">
+  <dt data-en="code">kode</dt><dd>HTML, CSS, JavaScript, Node, Express, Git, MongoDB</dd>
+  <dt data-en="image">bilde</dt><dd data-en="Infrared photo, Photoshop, a little Illustrator">Infrarødt foto, Photoshop, litt Illustrator</dd>
+  <dt>3D</dt><dd data-en="Blender, 3D scanning, Gaussian splatting">Blender, 3D-skanning, Gaussian splatting</dd>
+  <dt>film</dt><dd data-en="Video editing">Videoredigering</dd>
+  <dt>AI</dt><dd>ComfyUI, LM Studio, Claude</dd>
+ </dl>
 </section>
 
-<section class="paper table" id="kontaktark" data-side="L">
- <div class="up">
-  <div class="head"><div><div class="tag m"><b>06</b><span data-en="Light table">Lysbord</span></div><h2 data-en="Contact sheet">Kontaktark</h2></div><p data-en="All the photos, as negatives. Hover to see one in positive, click to see it large.">Alle bildene, som negativer. Hold over et bilde for å se det i positiv, trykk for å se det stort.</p></div>
-  <div class="lt"><div class="glass" id="glass"></div></div>
-  <div class="more"><span class="m" id="shown"></span><button class="key w" id="moreBtn" type="button" data-en="Lay out more">Legg ut flere</button></div>
- </div>
-</section>
-
-<section class="paper about" id="om" data-side="R">
- <h2 class="vt up" data-en="About">Om meg</h2>
- <div class="up">
-  <div class="tag m"><b>07</b><span data-en="Self-portrait, sort of">Selvportrett, på en måte</span></div>
-  <p data-en="I'm Even, and I go by Hoppsann everywhere. I come up with a lot of ideas, but what I like most is actually making things.">Jeg heter Even og heter Hoppsann overalt på nett. Jeg finner på mange ideer, men det jeg liker aller best er å faktisk lage ting.</p>
-  <p data-en="I started with Blender because I wanted to make visual effects, and physics simulations are still some of the most fun I know. These days I mostly make websites, apps and photos. On the side I have a sim rig and a VW Beetle from around 1968 that I've worked on a little.">Jeg begynte med Blender fordi jeg ville lage visuelle effekter, og fysikk-simuleringer er fortsatt noe av det morsomste jeg vet. I dag lager jeg mest nettsider, apper og bilder. Ved siden av har jeg en bilsimulator og en VW Boble fra rundt 1968 som jeg har skrudd litt på.</p>
-  <div class="skills" aria-label="Verktøy"><span class="key w">HTML</span><span class="key w">CSS</span><span class="key w">JavaScript</span><span class="key w">Node</span><span class="key w">Git</span><span class="key w">MongoDB</span><span class="key">Blender</span><span class="key w" data-en="3D scanning">3D-skanning</span><span class="key w">Gaussian splatting</span><span class="key">Photoshop</span><span class="key w">Illustrator</span><span class="key w" data-en="Video editing">Videoredigering</span><span class="key" data-en="Infrared photo">Infrarødt foto</span><span class="key w">ComfyUI</span><span class="key w">LM Studio</span></div>
- </div>
-</section>
-
-<footer class="end" id="kontakt">
+<footer class="end" id="kontakt" data-rib="film">
  <div class="planet"><canvas class="ascii" id="planetAscii" aria-hidden="true"></canvas></div>
  <svg class="lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#d0603a" stroke-width="1.2" opacity=".8"><path d="M1000 470 C 700 520, 450 640, 0 900"/><path d="M1000 520 C 700 580, 460 700, 0 960"/><path d="M1000 570 C 720 640, 480 760, 0 1020"/><path d="M1000 620 C 740 700, 500 820, 0 1080"/><line x1="820" y1="0" x2="820" y2="1000" opacity=".6"/><line x1="560" y1="300" x2="1000" y2="300" opacity=".6"/></g><g transform="translate(820 300)" stroke="#e57a4c" fill="none"><circle r="34" opacity=".8"/><circle r="26" opacity=".7"/><circle r="18" opacity=".6"/><circle r="10" fill="#e57a4c"/><path d="M-90 0H90M0 -90V90M-60 -60L60 60M-60 60L60 -60" stroke-width=".8"/></g></svg>
  <div class="row">
@@ -162,8 +156,6 @@
    <p class="old m"><a href="/?old" data-en="See the old version">Se den gamle versjonen</a></p></div>
  </div>
 </footer>
-
-<dialog id="lb" aria-label="Bilde"><button class="key w x" type="button" id="lbX" data-en="Close">Lukk</button><img id="lbImg" alt=""><div class="bar"><button class="key w" type="button" id="lbP" aria-label="Forrige">‹</button><span class="m" id="lbN"></span><button class="key w" type="button" id="lbNx" aria-label="Neste">›</button></div></dialog>
 
 <script src="/v2/js/rullen.js" defer></script>
 <script type="module" src="/v2/js/film.js"></script>
