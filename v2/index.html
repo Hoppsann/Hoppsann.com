@@ -6,11 +6,10 @@
 <title>Hoppsann – Even Bjerke Pettersen</title>
 <meta name="description" content="Hoppsann er Even Bjerke Pettersen. Foto, film, 3D og kode.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d1420">
+<meta name="theme-color" content="#120a09">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/v2/fonts/BodoniModa-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/v2/img/meg-1400.webp" as="image">
+<link rel="preload" as="image" href="/v2/img/meg-1400.webp" imagesrcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" imagesizes="(max-width:900px) 100vw, 58vw">
 <link rel="stylesheet" href="/v2/css/rullen.css">
 <link rel="modulepreload" href="/v2/vendor/three.core.min.js">
 </head>
@@ -28,15 +27,22 @@
  <svg viewBox="0 0 100 100" aria-hidden="true"><g id="ticks"></g><circle cx="50" cy="50" r="19" fill="#d9d7d1" stroke="#9c9a94"/><circle cx="50" cy="50" r="13" fill="none" stroke="#b5b3ad" stroke-dasharray="1.5 1.5" stroke-width="4"/></svg>
 </button>
 
+<svg class="defs" width="0" height="0" aria-hidden="true"><filter id="warm" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".07 .55 1 1 1"/><feFuncG type="table" tableValues=".04 .12 .38 .72 .96"/><feFuncB type="table" tableValues=".04 .05 .12 .45 .9"/></feComponentTransfer></filter></svg>
 <section class="hero" id="hero" data-rib="film">
- <div class="glow"></div>
- <figure class="me"><img src="/v2/img/meg-1400.webp" srcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" sizes="(max-width:900px) 90vw, 46vw" alt="Even, svart-hvitt portrett med briller og krøllete hår" width="1400" height="1867" fetchpriority="high"></figure>
  <canvas class="ascii" id="heroAscii" aria-hidden="true"></canvas>
+ <figure class="me"><img src="/v2/img/meg-1400.webp" srcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" sizes="(max-width:900px) 100vw, 58vw" alt="Even, portrett med briller og krøllete hår" width="1400" height="1867" fetchpriority="high"></figure>
  <div class="hin up">
+  <p class="who m">Even Bjerke Pettersen</p>
   <h1 class="hop" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></h1>
-  <p class="intro" data-en="I'm Even Bjerke Pettersen. I take photos, make websites and games, and fly FPV drones. I'm looking for a job in frontend or something visual.">Jeg heter Even Bjerke Pettersen. Jeg tar bilder, lager nettsider og spill, og flyr FPV-drone. Nå ser jeg etter jobb innen frontend eller noe visuelt.</p>
-  <p class="reach"><a href="mailto:contact@hoppsann.com">contact@hoppsann.com</a><a href="#foto" data-en="See the work">Se arbeidet</a></p>
+  <p class="intro" data-en="I take photos, make websites and games, and fly FPV drones. I'm looking for a job in frontend or something visual.">Jeg tar bilder, lager nettsider og spill, og flyr FPV-drone. Nå ser jeg etter jobb innen frontend eller noe visuelt.</p>
+  <p class="reach"><a class="btn o" href="mailto:contact@hoppsann.com">contact@hoppsann.com</a></p>
  </div>
+ <nav class="hjump up" aria-label="Deler av siden">
+  <a href="#foto"><b data-en="Photo">Foto</b><span data-en="Infrared and architecture">Infrarødt og arkitektur</span></a>
+  <a href="#kode"><b data-en="Code">Kode</b><span data-en="Apps and games">Apper og spill</span></a>
+  <a href="#fpv"><b>FPV</b><span data-en="Tiny whoop and simulator">Tinywhoop og simulator</span></a>
+  <a href="#lab"><b>Lab</b><span data-en="3D and scanning">3D og skanning</span></a>
+ </nav>
 </section>
 
 <!-- 01 FOTO: the ribbon is film here -->
@@ -96,8 +102,8 @@
   <p data-en="I fly FPV, both a tiny whoop in real life and in a simulator. The whoop footage is rough, the simulator shows what I can do.">Jeg flyr FPV, både en tinywhoop i virkeligheten og i simulator. Whoop-videoene er grove, simulatoren viser hva jeg får til.</p>
  </div>
  <div class="two up">
-  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m" aria-hidden="true"><span>TINYWHOOP</span><span class="rec">● REC</span><span>3.7V</span><span>00:00</span></span></div><figcaption><b>Tinywhoop</b><span class="m" data-en="video coming">video kommer</span></figcaption></figure>
-  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m" aria-hidden="true"><span data-en="SIMULATOR">SIMULATOR</span><span class="rec">● REC</span><span>16.8V</span><span>00:00</span></span></div><figcaption><b data-en="Simulator">Simulator</b><span class="m" data-en="video coming">video kommer</span></figcaption></figure>
+  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m"><span>TINYWHOOP</span><span class="soon" data-en="Video coming">Video kommer</span></span></div><figcaption><b>Tinywhoop</b><span class="m" data-en="real drone">ekte drone</span></figcaption></figure>
+  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m"><span>SIMULATOR</span><span class="soon" data-en="Video coming">Video kommer</span></span></div><figcaption><b data-en="Simulator">Simulator</b><span class="m" data-en="on screen">på skjerm</span></figcaption></figure>
  </div>
 </section>
 
@@ -146,7 +152,7 @@
  <svg class="lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#d0603a" stroke-width="1.2" opacity=".8"><path d="M1000 470 C 700 520, 450 640, 0 900"/><path d="M1000 520 C 700 580, 460 700, 0 960"/><path d="M1000 570 C 720 640, 480 760, 0 1020"/><path d="M1000 620 C 740 700, 500 820, 0 1080"/><line x1="820" y1="0" x2="820" y2="1000" opacity=".6"/><line x1="560" y1="300" x2="1000" y2="300" opacity=".6"/></g><g transform="translate(820 300)" stroke="#e57a4c" fill="none"><circle r="34" opacity=".8"/><circle r="26" opacity=".7"/><circle r="18" opacity=".6"/><circle r="10" fill="#e57a4c"/><path d="M-90 0H90M0 -90V90M-60 -60L60 60M-60 60L60 -60" stroke-width=".8"/></g></svg>
  <div class="row">
   <div><h2 data-en="Say hi">Si hei</h2><p data-en="I'm looking for a job in frontend or something visual. Send me an email and I'll answer.">Jeg ser etter jobb innen frontend eller noe visuelt. Send en e-post, så svarer jeg.</p></div>
-  <div><a class="l" href="mailto:contact@hoppsann.com">contact@hoppsann.com <span>↗</span></a><a class="l" href="https://github.com/Hoppsann" target="_blank" rel="noopener">GitHub <span>↗</span></a><a class="l" href="https://www.instagram.com/hopp5ann/" target="_blank" rel="noopener">Instagram <span>↗</span></a><a class="l" href="https://www.youtube.com/@Hopp5ann/featured" target="_blank" rel="noopener">YouTube <span>↗</span></a><a class="l" href="https://www.linkedin.com/in/even-pettersen-3447a93a6/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+  <div><a class="l" href="mailto:contact@hoppsann.com">contact@hoppsann.com</a><a class="l" href="https://github.com/Hoppsann" target="_blank" rel="noopener">GitHub</a><a class="l" href="https://www.instagram.com/hopp5ann/" target="_blank" rel="noopener">Instagram</a><a class="l" href="https://www.youtube.com/@Hopp5ann/featured" target="_blank" rel="noopener">YouTube</a><a class="l" href="https://www.linkedin.com/in/even-pettersen-3447a93a6/" target="_blank" rel="noopener">LinkedIn</a>
    <p class="old m"><a href="/?old" data-en="See the old version">Se den gamle versjonen</a></p></div>
  </div>
 </footer>

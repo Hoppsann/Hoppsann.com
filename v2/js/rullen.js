@@ -93,36 +93,32 @@
     }
   }
 
-  // hero horizon, same stops as the soft glow under it
-  const HORIZON = [[0, [11, 40, 110, 0.15]], [0.36, [11, 79, 174, 0.55]], [0.54, [...hex('#46c2d6'), 0.85]], [0.64, [...hex('#fff4e6'), 1]], [0.69, [...hex('#ffb07a'), 1]], [0.75, [...hex('#ff6b2c'), 0.95]], [0.83, [...hex('#e2361f'), 0.7]], [0.93, [120, 20, 10, 0]], [1, [0, 0, 0, 0]]];
-  const hero = $('hero'), heroCv = $('heroAscii'), glow = hero?.querySelector('.glow');
+  // hero: a warm glow behind the portrait (front page) or in the corner (sub pages)
+  const WARM = [[0, [...hex('#ffe2c4'), 0.75]], [0.22, [...hex('#ffb07a'), 0.6]], [0.45, [...hex('#ff5a1f'), 0.45]], [0.7, [...hex('#a3260c'), 0.28]], [0.9, [70, 14, 6, 0.1]], [1, [0, 0, 0, 0]]];
+  const hero = $('hero'), heroCv = $('heroAscii'), hasMe = !!hero?.querySelector('.me');
   let mx = 0, my = 0;
   const heroField = () => {
-    const cx = glow.offsetLeft + glow.offsetWidth / 2 + mx;
-    const cy = glow.offsetTop + glow.offsetHeight / 2 + my;
-    const rx = glow.offsetWidth / 2, ry = glow.offsetHeight / 2;
-    const a = (5 * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const w = heroCv.clientWidth, h = heroCv.clientHeight, phone = innerWidth < 900;
+    const cx = (hasMe ? (phone ? 0.5 : 0.7) : 0.86) * w + mx;
+    const cy = (hasMe ? (phone ? 0.2 : 0.86) : 1.05) * h + my;
+    const rx = (hasMe ? (phone ? 0.8 : 0.46) : 0.5) * w, ry = (hasMe ? (phone ? 0.28 : 0.7) : 0.95) * h;
     return (x, y, n) => {
-      const dx = x - cx, dy = y - cy;
-      const u = (dx * ca - dy * sa) / rx, v = (dx * sa + dy * ca) / ry;
+      const u = (x - cx) / rx, v = (y - cy) / ry;
       const r = Math.sqrt(u * u + v * v);
-      if (r > 0.95) return null;
-      const c = ramp(HORIZON, r);
-      const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
-      const ch = r > 0.62 && r < 0.665 ? CODE[n % CODE.length] : pick(Math.abs(lum + rnd(n) * 0.12));
-      return [c[0], c[1], c[2], Math.min(1, c[3] + 0.1), ch];
+      if (r > 1) return null;
+      const c = ramp(WARM, r);
+      const ch = r > 0.58 && r < 0.61 ? CODE[n % CODE.length] : pick((1 - r) * 0.85 + rnd(n) * 0.14);
+      return [c[0], c[1], c[2], c[3], ch];
     };
   };
   let heroQueued = false;
-  const drawHero = () => { heroQueued = false; if (heroCv && glow) asciiDraw(heroCv, cellFor(), heroField()); };
+  const drawHero = () => { heroQueued = false; if (heroCv) asciiDraw(heroCv, cellFor(), heroField()); };
   const queueHero = () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(drawHero); } };
   if (hero && heroCv && !reduce && fine) {
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
-      mx = ((e.clientX - r.left) / r.width - 0.5) * 50;
+      mx = ((e.clientX - r.left) / r.width - 0.5) * 40;
       my = ((e.clientY - r.top) / r.height - 0.5) * 30;
-      hero.style.setProperty('--mx', mx + 'px');
-      hero.style.setProperty('--my', my + 'px');
       queueHero();
     });
   }
@@ -137,7 +133,8 @@
       const r = Math.sqrt(dx * dx + dy * dy) * 2;
       if (r > 1) return null;
       const lit = Math.max(0, 0.55 + 0.6 * (dx - dy) - 0.35 * r * r);
-      return [110, 30, 12, 0.55, pick(lit + rnd(n * 6.1) * 0.1)];
+      if (rnd(n * 3.7) > 0.35 + lit * 0.5) return null;
+      return [110, 30, 12, 0.45, pick(lit + rnd(n * 6.1) * 0.1)];
     });
   };
 
@@ -149,7 +146,8 @@
       const r = Math.sqrt(dx * dx + dy * dy);
       if (r > 1) return null;
       const c = ramp([[0, [...hex('#ffb07a'), 0.9]], [0.35, [...hex('#ff5a1f'), 0.7]], [0.7, [...hex('#8a1d0e'), 0.45]], [1, [40, 10, 5, 0]]], r);
-      return [c[0], c[1], c[2], c[3], pick((1 - r) * 0.9 + rnd(n) * 0.15)];
+      if (rnd(n * 2.3) > 0.55 + (1 - r) * 0.4) return null;
+      return [c[0], c[1], c[2], c[3] * 0.6, pick((1 - r) * 0.9 + rnd(n) * 0.15)];
     });
   };
 
@@ -182,8 +180,8 @@
     },
     // rigid bodies: boxes fall, land and stack, then the pile is cleared
     boxes(cv) {
-      let boxes = [], next = 0;
-      return (tm) => {
+      let boxes = [], next = 0, off = null;
+      const run = (tm) => {
         const cell = cellFor();
         const cols = Math.floor(cv.clientWidth / cell.w), rows = Math.floor(cv.clientHeight / cell.h);
         const ground = new Array(cols).fill(rows);
@@ -204,6 +202,17 @@
           if (b.y + b.h >= floor) { b.y = floor - b.h; b.rest = true; for (let i = b.x; i < b.x + b.w; i++) ground[i] = b.y; }
         }
         if (Math.min(...ground) < 3) boxes = [];
+        return { cell, cols, rows };
+      };
+      return (tm) => {
+        // skip ahead so the card never starts empty
+        if (off === null) {
+          if (!cv.clientWidth) return;
+          let t = 0;
+          while (t < 15000 && boxes.filter((b) => b.rest).length < 8) { run(t); t += 50; }
+          off = t - tm;
+        }
+        const { cell, cols, rows } = run(tm + off);
         const grid = new Map();
         for (const b of boxes) {
           const y0 = Math.round(b.y);
@@ -255,13 +264,12 @@
     static(cv) {
       return (tm) => {
         const h = cv.clientHeight, band = ((tm * 0.12) % (h * 1.4)) - h * 0.2;
-        const f = Math.floor(tm / 70);
+        const f = Math.floor(tm / 140);
         asciiDraw(cv, cellFor(), (x, y, n) => {
-          const b = Math.exp(-(((y - band) / 26) ** 2));
-          const v = rnd(n + f * 977) * 0.75 + b * 0.4;
-          if (v < 0.18) return null;
-          const tint = rnd(n * 3 + f) > 0.96 ? [255, 106, 43] : [214, 222, 226];
-          return [tint[0], tint[1], tint[2], 0.25 + v * 0.6, pick(v)];
+          const b = Math.exp(-(((y - band) / 30) ** 2));
+          const v = rnd(n * 1.37 + f * 0.731) * 0.62 + b * 0.4;
+          if (v < 0.5) return null;
+          return [190, 205, 210, 0.06 + (v - 0.5) * 0.6, v > 0.72 ? ':' : '.'];
         });
       };
     },
@@ -378,6 +386,7 @@
     const old = fig.querySelector('canvas');
     if (old) { anims.delete(old); old.replaceWith(v); }
     fig.classList.add('has');
+    fig.querySelector('.soon')?.remove();
     if (!reduce) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);
     v.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
   }
