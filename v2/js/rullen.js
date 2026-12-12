@@ -51,6 +51,28 @@
     dial.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
   }
 
+  // ---------- the top nav shows which part you are in ----------
+  const navLinks = [...document.querySelectorAll('.top nav a[href^="#"]')];
+  const parts = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (parts.length) {
+    let cur = null;
+    const spy = () => {
+      // the part that covers the line 40% down the screen
+      const y = innerHeight * 0.4;
+      let hit = null;
+      for (const el of parts) { const r = el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) hit = el; }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) hit = parts[parts.length - 1];
+      if (hit === cur) return;
+      cur = hit;
+      for (const a of navLinks) {
+        if (hit && a.getAttribute('href') === '#' + hit.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    addEventListener('scroll', spy, { passive: true });
+    spy();
+  }
+
   // ---------- ASCII ----------
   // Gradients, the face scan and the little animations are drawn as characters.
   // Brightness picks the character, the gradient picks its colour.
@@ -159,7 +181,7 @@
       if (r > 1) return null;
       const c = ramp([[0, [...hex('#b9ccff'), 0.9]], [0.35, [...hex('#2f5cff'), 0.7]], [0.7, [...hex('#13287a'), 0.45]], [1, [5, 10, 40, 0]]], r);
       if (rnd(n * 2.3) > 0.55 + (1 - r) * 0.4) return null;
-      return [c[0], c[1], c[2], c[3] * 0.6, pick((1 - r) * 0.9 + rnd(n) * 0.15)];
+      return [c[0], c[1], c[2], c[3] * 0.38, pick((1 - r) * 0.8 + rnd(n) * 0.15)];
     });
   };
 
@@ -382,6 +404,7 @@
     drawHero(); drawPlanet();
     for (const cv of document.querySelectorAll('canvas[data-ascii="glow"]')) drawGlow(cv);
   };
+  onLang.push(redrawAscii);   // the text height changes, and the horizon sits just above the name
   document.fonts?.ready.then(redrawAscii);
   redrawAscii();
   let rw = innerWidth;

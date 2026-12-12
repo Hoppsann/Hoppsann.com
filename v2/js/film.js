@@ -214,43 +214,63 @@ function pageBox(el) {
   return { top: r.top + scrollY, bottom: r.bottom + scrollY };
 }
 
+// The ribbon lives in a lane beside the content: the panel's side padding
+// (--pad). It only leaves the lane to cross over to the other side, and
+// does that in the empty space between two parts, never over text.
+function lane(W) {
+  const css = getComputedStyle(document.documentElement);
+  const pad = parseFloat(css.getPropertyValue('--pad')) || 200;
+  const gap = parseFloat(css.getPropertyValue('--gap')) || 10;
+  const phone = W < 900;
+  const min = gap + (phone ? 4 : 8), max = gap + pad - (phone ? 6 : 18);
+  const xL = (min + max) / 2;
+  return { pad, gap, min, max, xL, xR: W - xL, half: phone ? 13 : 38 };
+}
+
 function controlPoints(W) {
-  const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 190;
-  // a bit in from the page edge, so the ribbon never hangs off the side
-  const xL = W < 900 ? pad * 0.5 : pad * 0.58, xR = W - xL;
+  const { xL, xR } = lane(W);
   const wx = (x) => x - W / 2;
   const P = (x, y, z) => new THREE.Vector3(wx(x), -y, z);
 
   const hero = pageBox(document.getElementById('hero'));
   const secs = [...document.querySelectorAll('[data-side]')].map((el) => ({ el, side: el.dataset.side || 'L', ...pageBox(el) }));
-  // the ribbon rises out of the horizon at the bottom of the first screen
+  if (!secs.length) return [P(xL, hero.bottom - 40, 0), P(xL, hero.bottom + 400, 0)];
   if (W < 900) {
     // phone: stay in the left gutter so the content stays clear, roll at each new part
     // flat in z: anything closer to the eye would be pushed out past the screen edge
     const pts = [P(xL, hero.bottom - 30, 0)];
     secs.forEach((s, i) => {
-      pts.push(P(xL + (i % 2 ? 3 : -3), s.top + (s.bottom - s.top) * 0.35, 0));
-      pts.push(P(xL + (i % 2 ? -3 : 3), s.bottom - 40, 0));
+      pts.push(P(xL + (i % 2 ? 2 : -2), s.top + (s.bottom - s.top) * 0.35, 0));
+      pts.push(P(xL + (i % 2 ? -2 : 2), s.bottom - 40, 0));
     });
     return pts;
   }
-  const pts = [P(W * 0.66, hero.bottom * 0.62, -420), P(W * 0.56, hero.bottom * 0.8, -60), P(W * 0.4, hero.bottom - 40, 300)];
+  // it comes up from behind the row of links at the bottom of the first screen,
+  // already in the lane of the first part
+  const x0 = secs[0].side === 'R' ? xR : xL;
+  const pts = [P(x0, hero.bottom - 110, -260), P(x0, hero.bottom + 60, -40)];
 
+  // how far into a part the crossing may reach: the padding above and below the content
+  const padTop = (el) => parseFloat(getComputedStyle(el).paddingTop) || 110;
+  const padBot = (el) => parseFloat(getComputedStyle(el).paddingBottom) || 110;
   secs.forEach((s, i) => {
     const x = s.side === 'R' ? xR : xL;
     const h = s.bottom - s.top;
-    const z1 = (i % 2 ? -1 : 1) * 30;
-    pts.push(P(x, s.top + 160, z1));
-    if (h > 900) pts.push(P(x, s.top + h * 0.5, -z1 * 0.6));
-    pts.push(P(x, Math.max(s.top + 200, s.bottom - 300), z1 * 0.5));
+    const z1 = (i % 2 ? -1 : 1) * 16;
+    if (i > 0) pts.push(P(x, s.top + Math.min(padTop(s.el) * 0.8, h * 0.2), z1 * 0.5));
+    pts.push(P(x, s.top + h * 0.32, z1));
+    pts.push(P(x, s.top + h * 0.68, -z1));
     const nx = secs[i + 1];
-    if (!nx) { pts.push(P(x, s.bottom - 60, 40)); return; }
+    if (!nx) { pts.push(P(x, s.bottom - 60, 0)); return; }
     const x2 = nx.side === 'R' ? xR : xL;
+    const out = Math.min(padBot(s.el) * 0.8, h * 0.2);
+    pts.push(P(x, s.bottom - out, -z1 * 0.5));
     if (x2 === x) {
+      // same side twice: a small loop out into the gap between the parts
       const dir = s.side === 'R' ? -1 : 1;
-      pts.push(P(x + dir * Math.min(W * 0.22, 300), s.bottom - 40, 120));
+      pts.push(P(x + dir * Math.min(W * 0.18, 240), s.bottom + 5, 30));
     } else {
-      pts.push(P(W * 0.5, s.bottom - 70, 160));
+      pts.push(P(W * 0.5, s.bottom + 5, 30));
     }
   });
   return pts;
@@ -275,7 +295,7 @@ function build() {
   renderer.setSize(W, CH, false);
   place(scrollY, H, W);
 
-  width = W < 900 ? 30 : 100;
+  width = lane(W).half * 2;
   const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');
   const len = curve.getLength();
   const n = Math.max(2, Math.ceil(len / 7));
@@ -369,11 +389,16 @@ function makeCodeSeg(k0, k1) {
   const phone = innerWidth < 900;
   const lh = phone ? 13 : 17;                 // line height on the page
   const k = lh / CODE.RH;                     // texture px -> page px
-  const maxW = (phone ? 9 : 34) * CODE.cw;   // cut long lines (texture px)
+  // a line may reach from the film's left edge to the inner edge of the lane,
+  // and the same distance the other way when it has rolled over
+  const L = lane(innerWidth);
+  const maxW = ((L.max - L.min) / 2 + L.half) / k;   // texture px
   const quads = [];
   let nextY = ys[k0] + lh, row = 0;
   for (let s = k0; s <= k1; s++) {
     if (ys[s] < nextY) continue;
+    // only where the path runs down the lane: lines across a crossing fan out and look messy
+    if (Math.abs(base[s * 11 + 3]) < 0.9) continue;
     nextY = ys[s] + lh;
     const r = row++ % CODE.count;
     // cut each line at its own length, so the edge is ragged like real code
@@ -435,7 +460,8 @@ function makeSeg(kind, k0, k1, arc) {
   mesh.frustumCulled = false;
   const shadow = new THREE.Mesh(geo, shadowMat);
   shadow.frustumCulled = false;
-  shadow.position.set(18, -30, -120);
+  if (innerWidth < 900) shadow.position.set(3, -5, -20);
+  else shadow.position.set(18, -30, -120);
   shadow.renderOrder = -1;
   shadow.visible = kind !== 'mesh';
   scene.add(shadow, mesh);
@@ -557,7 +583,9 @@ function flyDrone(sy, H) {
   const kb = Math.max(k0 + 1, lo), ka = kb - 1;
   const f = Math.max(0, Math.min(1, (target - ys[ka]) / Math.max(1e-3, ys[kb] - ys[ka])));
   const sHead = Math.max(s0 + 1, Math.min(s1 - 1, base[ka * 11 + 10] + (base[kb * 11 + 10] - base[ka * 11 + 10]) * f));
-  const vis = sHead > s0 + 2 && -base[k0 * 11 + 1] < sy + H * 1.2 && -base[k1 * 11 + 1] > sy - H * 0.2;
+  // near the end of its stretch it climbs away into the distance instead of parking
+  const away = Math.max(0, Math.min(1, (target - (ys[k1] - H * 0.45)) / (H * 0.45)));
+  const vis = away < 1 && sHead > s0 + 2 && -base[k0 * 11 + 1] < sy + H * 1.2;
   drone.on = vis;
   drone.grp.visible = vis;
   for (const t of drone.trails) t.visible = vis;
@@ -589,12 +617,15 @@ function flyDrone(sy, H) {
   drone.grp.quaternion.multiply(_q);
   drone.at.copy(P).addScaledVector(N, drone.size * 0.15);
   drone.up.copy(N);
+  drone.at.z -= away * away * 2600;
+  drone.at.y += away * away * H * 0.25;
   drone.grp.position.copy(drone.at).addScaledVector(drone.up, drone.bob * drone.size);
 
   // trails: start at the back ducts and run back along the path
   const L = Math.min(sHead - s0, H * 2.4);
   const wid = innerWidth < 900 ? 2.2 : 3.4;
   drone.trails.forEach((tr, side) => {
+    tr.material.opacity = 1 - away;
     const pos = tr.geometry.attributes.position.array;
     const off = (side ? 1 : -1) * 0.31 * drone.size;
     let px = 0, py = 0, pz = 0;

@@ -34,25 +34,16 @@
   src: url(/v2/fonts/SchibstedGrotesk-normal-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* latin */
-@font-face {
-  font-family: 'Bodoni Moda';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url(/v2/fonts/BodoniModa-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 /* =========================================
-   RULLEN v4 — hoppsann.com/?new
+   RULLEN — hoppsann.com/?new
    One ribbon twists down the page in 3D (js/film.js) and changes
    material per section: film, code lines, an FPV drone, 3D mesh.
    The front page shows the top 3 of each part, the rest lives on
    /v2/foto/, /v2/kode/ and /v2/lab/.
 
    Layering, bottom to top:
-     section backgrounds, numerals, portrait   (no z-index)
+     section backgrounds, portrait             (no z-index)
      #film canvas                              (in the page, z 1)
      .up content                               (z 2)
    So no section may create a stacking context
@@ -63,7 +54,7 @@
   --ink:#171614;--soft:#4b4944;--white:#f4f3ef;
   --o:#2f5cff;--o-lo:#1d3fc4;--orange:#ff6a2b;--red:#e2361f;--navy:#0d1420;
   --t:#2fe0c8;--p:#f07aa6;--amber:#ffb27a;
-  --pad:190px;
+  --pad:clamp(150px,14vw,210px);--gap:10px;
   --sans:"Schibsted Grotesk",system-ui,sans-serif;
     --mono:"Geist Mono",ui-monospace,monospace;
 }
@@ -98,6 +89,7 @@ h1,h2,h3,h4{margin:0;font-weight:500;letter-spacing:-.03em;line-height:.98}
 .top nav a:hover,.top nav a[aria-current]{background:var(--ink);color:var(--white)}
 .top nav a.k{background:var(--o);color:#fff;border-left:0}
 .top nav a.k:hover{background:var(--ink);color:var(--white)}
+.top nav a.k[aria-current]{background:var(--ink)}
 .hop span{display:inline-block;transition:transform .15s cubic-bezier(.3,2,.5,1)}
 .hop:hover span:nth-child(odd){transform:translateY(-.16em)}
 .hop:hover span:nth-child(3n){transform:translateY(-.1em) rotate(-7deg)}
@@ -124,7 +116,7 @@ h1,h2,h3,h4{margin:0;font-weight:500;letter-spacing:-.03em;line-height:.98}
 /* ---------- panels ----------
    Every part is a rounded panel on the paper, a few px apart.
    (border-radius and overflow do not make a stacking context, so the ribbon still lies on top.) */
-.hero,.sec,.end{margin:10px;border-radius:28px}
+.hero,.sec,.end{margin:var(--gap);border-radius:28px}
 .ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 svg.defs{position:absolute;width:0;height:0}
 
@@ -140,7 +132,7 @@ svg.defs{position:absolute;width:0;height:0}
 .reach{display:flex;gap:26px;flex-wrap:wrap;margin:28px 0 0;font-size:17px}
 .reach .btn.o{text-decoration:none}
 /* the four parts, as a row along the bottom of the panel */
-.hjump{grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgb(244 243 239/.16);margin-top:44px;background:rgb(8 10 15/.72)}
+.hjump{grid-row:2;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgb(244 243 239/.16);margin-top:44px;background:#0a0c11}
 .hjump a{display:grid;gap:3px;padding:20px 24px 24px;text-decoration:none;border-left:1px solid rgb(244 243 239/.16);transition:background .15s}
 .hjump a:first-child{border-left:0;padding-left:44px}
 .hjump b{font-size:21px;font-weight:600;letter-spacing:-.02em}
@@ -155,17 +147,19 @@ svg.defs{position:absolute;width:0;height:0}
 .phead .jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 
 /* ---------- sections ---------- */
-.sec{padding:110px 48px 110px;overflow:hidden}
+.sec{padding:120px 48px 150px;overflow:hidden}
 .sec[data-side=L]{padding-left:var(--pad)}
 .sec[data-side=R]{padding-right:var(--pad)}
 .sh{display:grid;grid-template-columns:minmax(0,max-content) minmax(240px,1fr);align-items:end;gap:10px 48px;margin-bottom:52px;max-width:1200px}
 .sh h2{font-size:clamp(60px,8.6vw,138px);font-weight:600;line-height:.84;letter-spacing:-.06em;margin-left:-.04em}
 .sh p{margin:0 0 10px;max-width:36ch;font-size:clamp(18px,1.45vw,21px);line-height:1.45;opacity:.82}
+/* on wide screens the content sits in the middle of the space beside the lane */
+.sh,.three,.two,.seeall,.grid,.morebar,.feat,.repos,.cards,.big-face,.sec>.tools{margin-left:auto;margin-right:auto;width:100%}
+@media(min-width:1500px){.sh,.three,.two,.seeall,.feat,.repos,.cards,.big-face{max-width:1320px!important}.grid{max-width:1400px}}
 .prints3{grid-template-columns:1.55fr 1fr 1fr!important;align-items:end}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);max-width:1200px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,30px);max-width:1200px}
-.seeall{margin-top:44px;max-width:1200px;display:flex;justify-content:flex-end}
-.sec[data-side=R] .seeall{justify-content:flex-start}
+.seeall{margin-top:44px;max-width:1200px;display:flex}
 
 /* 01 photo cards: the photo, rounded, and a caption */
 .pc{display:block;text-decoration:none}
@@ -197,14 +191,14 @@ svg.defs{position:absolute;width:0;height:0}
 .vid{margin:0}
 .scr{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:#030507;box-shadow:0 0 0 1px rgb(47 224 200/.25),0 30px 40px -26px rgb(0 0 0/.9)}
 .scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.osd{position:absolute;inset:0;padding:14px 16px;display:grid;grid-template-columns:1fr auto;align-content:space-between;color:#e8f6f3;text-shadow:0 0 6px rgb(0 0 0/.9);pointer-events:none}
-.osd .soon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px 7px;border-radius:999px;border:1px solid rgb(232 246 243/.3);background:rgb(3 5 7/.55);color:#cfe3df;text-shadow:none;white-space:nowrap}
-.rec{color:#ff4a2b}
+.osd{position:absolute;inset:0;padding:14px 16px;display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:6px 12px;color:#e8f6f3;text-shadow:0 0 6px rgb(0 0 0/.9);pointer-events:none}
+.osd .cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:.55;background:linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/100% 1px no-repeat,linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/1px 40% no-repeat}
+.osd .soon{position:absolute;left:50%;top:calc(50% + 44px);transform:translate(-50%,-50%);padding:8px 14px 7px;border-radius:999px;border:1px solid rgb(232 246 243/.3);background:rgb(3 5 7/.55);color:#cfe3df;text-shadow:none;white-space:nowrap}
 .vid figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
 .vid figcaption b{font-size:22px;letter-spacing:-.015em}
 .vid figcaption .m{color:var(--t)}
 
-/* 04 lab: the darkroom red */
+/* 04 lab: deep blue */
 .lab{background:radial-gradient(60% 50% at 70% 0,rgb(47 92 255/.42),transparent 70%),radial-gradient(50% 40% at 10% 100%,rgb(10 30 120/.6),transparent 70%),#060a1c;color:#e4ebfa}
 .lc{margin:0}
 .lc canvas{position:relative;aspect-ratio:1;height:auto;border-radius:16px;background:rgb(0 0 0/.28);box-shadow:0 0 0 1px rgb(130 160 255/.2)}
@@ -216,7 +210,8 @@ svg.defs{position:absolute;width:0;height:0}
 .lc .m{color:#ffb27a}
 
 /* 05 about */
-.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:start;--lx:85%}
+.about{display:grid;grid-template-columns:minmax(0,680px) minmax(0,540px);justify-content:center;gap:clamp(30px,5vw,80px);align-items:start;--lx:85%}
+.about h2{font-size:clamp(52px,6.4vw,104px);font-weight:600;line-height:.86;letter-spacing:-.06em;margin:0 0 30px -.04em}
 .about .lead{font-size:clamp(22px,2.2vw,30px);line-height:1.3;letter-spacing:-.012em;margin:16px 0 20px;max-width:30ch}
 .about p{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:40ch;margin:0}
 .tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;margin:44px 0 0;font-size:14px;border-top:1.5px solid var(--ink);padding-top:18px}
@@ -276,13 +271,17 @@ dialog .bar{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-conte
 dialog .x{position:fixed;top:16px;right:16px}
 
 @media(max-width:900px){
-  :root{--pad:54px}
+  :root{--pad:54px;--gap:6px}
   .top{top:14px;left:14px;right:14px}
   .chip{min-height:40px;border-radius:10px}
   .top nav a:not(.k){display:none}
   .logo{padding:2px 13px 0}
-  .dial{width:52px;height:52px;right:12px;bottom:12px}
-  .hero,.sec,.end{margin:6px;border-radius:20px}
+  /* the dial moves up into the top bar, where it sits on a real camera too */
+  .top{right:62px}
+  .dial{width:42px;height:42px;right:14px;top:13px;bottom:auto}
+  .dial text{display:none}
+  .dial::after{top:-2px;margin-left:-4px;border-width:4px;border-top-width:6px}
+  .hero,.sec,.end{border-radius:20px}
   /* hero: portrait on top, name and text under it, all on the first screen */
   .hero{padding:0;grid-template-rows:1fr auto auto;min-height:calc(100svh - 12px)}
   .me{left:0;right:0;top:0;bottom:auto;width:auto;height:60svh;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 98%);mask-image:linear-gradient(to bottom,#000 62%,transparent 98%)}
@@ -308,17 +307,19 @@ dialog .x{position:fixed;top:16px;right:16px}
   .prints3 .pc:first-child{grid-column:1/-1}
   .pc .ph{border-radius:14px}
   .pc .cap b{font-size:17px}
-  .cc,.lc{display:grid;grid-template-columns:42% minmax(0,1fr);gap:14px;align-items:start}
-  .cc .cap,.lc figcaption{margin-top:0}
-  .cc .cap b,.lc b{font-size:18px;margin-top:0}
+  .lc{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;align-items:start}
+  .lc figcaption{margin-top:0}
+  .cc .cap{margin-top:12px}
+  .cc .cap b,.lc b{font-size:19px;margin-top:0}
   .cc .cap>span:not(.m),.lc figcaption span:not(.m){font-size:14.5px}
-  .shot{aspect-ratio:4/3}
-  .shot.phone b{font-size:26px;left:10px;bottom:8px}
+  .three .cc .shot{aspect-ratio:16/10}
+  .shot.phone b{font-size:40px;left:16px;bottom:12px}
   .two{grid-template-columns:1fr}
   .seeall{justify-content:flex-start;margin-top:26px}
   .about{grid-template-columns:1fr}
   .end .row{grid-template-columns:1fr}
+  .lines g[transform]{display:none}
   .feat,.big-face{grid-template-columns:1fr}
-  .grid{columns:2;column-gap:6px}.grid button{margin-bottom:6px}.grid.big{columns:1}
+  .grid{columns:2;column-gap:6px}.grid button{margin-bottom:6px}.grid.big{columns:2;column-gap:10px}.grid.big button{margin-bottom:10px;border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
