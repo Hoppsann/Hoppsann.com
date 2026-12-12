@@ -323,3 +323,9 @@ dialog .x{position:fixed;top:16px;right:16px}
   .grid{columns:2;column-gap:6px}.grid button{margin-bottom:6px}.grid.big{columns:2;column-gap:10px}.grid.big button{margin-bottom:10px;border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ribbon switched off (class="no-rib" on <html>): the lane beside the
+   content is not needed, so both sides get the same padding */
+html.no-rib{--pad:48px}
+@media(min-width:901px){html.no-rib .sec{padding-top:120px;padding-bottom:120px}}
+@media(max-width:900px){html.no-rib{--pad:18px}}

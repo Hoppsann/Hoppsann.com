@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="no" class="no-rib">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,10 +10,8 @@
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/v2/css/rullen.css">
-<link rel="modulepreload" href="/v2/vendor/three.core.min.js">
 </head>
 <body>
-<canvas id="film" aria-hidden="true"></canvas>
 <header class="top">
  <span class="chip"><a class="logo hop" href="/?new" aria-label="Hoppsann, til forsiden"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></a></span>
  <nav class="chip" aria-label="Sider"><a href="/v2/foto/" data-en="Photo">Foto</a><a href="/v2/kode/" data-en="Code">Kode</a><a href="/v2/lab/" aria-current="page" data-en="Lab">Lab</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a></nav>
@@ -51,6 +49,9 @@
  </div>
 </footer>
 <script src="/v2/js/rullen.js" defer></script>
-<script type="module" src="/v2/js/film.js"></script>
+<!-- The 3D ribbon is switched off for now. To bring it back: put back
+     <canvas id="film" aria-hidden="true"></canvas> first in <body>,
+     this script tag, and remove class="no-rib" from <html>. -->
+<!-- <script type="module" src="/v2/js/film.js"></script> -->
 </body>
 </html>
