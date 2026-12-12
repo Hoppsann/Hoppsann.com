@@ -32,22 +32,19 @@
  <div class="glow"></div>
  <figure class="me"><img src="/v2/img/meg-1400.webp" srcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" sizes="(max-width:900px) 90vw, 46vw" alt="Even, svart-hvitt portrett med briller og krøllete hår" width="1400" height="1867" fetchpriority="high"></figure>
  <canvas class="ascii" id="heroAscii" aria-hidden="true"></canvas>
- <div class="row up"><h1 class="hop" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></h1></div>
- <div class="row up say">
-  <p class="big" data-en="I make<br>things.">Jeg lager<br>ting.</p>
-  <p class="intro" data-en="I'm Even. I take photos, write code and build things in 3D. I'm looking for a job in frontend or something visual.">Jeg heter Even. Jeg tar bilder, koder og bygger ting i 3D. Nå ser jeg etter jobb innen frontend eller noe visuelt.</p>
-  <div class="acts"><a class="btn o" href="mailto:contact@hoppsann.com" data-en="Send an email">Send en e-post</a><a class="btn ghost" href="#foto" data-en="See the work ↓">Se arbeidet ↓</a></div>
+ <div class="hin up">
+  <h1 class="hop" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></h1>
+  <p class="intro" data-en="I'm Even Bjerke Pettersen. I take photos, make websites and games, and fly FPV drones. I'm looking for a job in frontend or something visual.">Jeg heter Even Bjerke Pettersen. Jeg tar bilder, lager nettsider og spill, og flyr FPV-drone. Nå ser jeg etter jobb innen frontend eller noe visuelt.</p>
+  <p class="reach"><a href="mailto:contact@hoppsann.com">contact@hoppsann.com</a><a href="#foto" data-en="See the work">Se arbeidet</a></p>
  </div>
- <div class="row up foot m"><div data-en="Even Bjerke Pettersen<br>Roll 01, 2026">Even Bjerke Pettersen<br>Rull 01, 2026</div><div data-en="Photo, film, 3D and code.<br>Some of it gets finished.">Foto, film, 3D og kode.<br>Noe av det blir ferdig.</div></div>
 </section>
 
 <!-- 01 FOTO: the ribbon is film here -->
 <section class="sec paper" id="foto" data-side="L" data-rib="film">
- <span class="num" aria-hidden="true">01</span>
  <div class="sh up">
-  <div class="tag m"><b>01</b><span data-en="Photo · top 3">Foto · topp 3</span><span id="photoN"></span></div>
+  
   <h2 data-en="Photo">Foto</h2>
-  <p data-en="Mostly infrared and architecture. Places I know, in a light you can't see.">Mest infrarødt og arkitektur. Steder jeg kjenner, i et lys man ikke ser.</p>
+  <p data-en="Mostly infrared and architecture from Oslo, and some in colour.">Mest infrarødt og arkitektur fra Oslo, og noen i farger.</p>
  </div>
  <div class="three up prints3">
   <a class="pc" href="/v2/foto/#ir" style="--r:-2deg">
@@ -63,40 +60,38 @@
    <span class="cap"><b data-en="Warm colours">Varme farger</b><span class="m" data-en="6 photos · colour">6 bilder · farger</span></span>
   </a>
  </div>
- <div class="seeall up"><a class="btn" href="/v2/foto/" data-en="See all photos →">Se alle bildene →</a></div>
+ <div class="seeall up"><a class="btn" href="/v2/foto/" data-en="All photos">Se alle bildene</a></div>
 </section>
 
-<!-- 02 KODE: the ribbon turns into punched tape -->
-<section class="sec ink" id="kode" data-side="R" data-rib="tape">
- <span class="num" aria-hidden="true">02</span>
+<!-- 02 KODE: the ribbon turns into lines of code -->
+<section class="sec ink" id="kode" data-side="R" data-rib="code">
  <canvas class="ascii" data-ascii="glow" aria-hidden="true"></canvas>
  <div class="sh up">
-  <div class="tag m"><b>02</b><span data-en="Code · top 3">Kode · topp 3</span><span id="repoN"></span></div>
+  
   <h2 data-en="Code">Kode</h2>
   <p data-en="Apps and games that run in the browser.">Apper og spill som kjører i nettleseren.</p>
  </div>
  <div class="three up">
   <a class="cc" href="https://transport.hoppsann.com" target="_blank" rel="noopener">
    <span class="shot phone"><b aria-hidden="true">Neste</b><img src="/v2/img/kode/neste.webp" alt="Neste på mobil: kart over Norge med kjøretøy i sanntid og en reise fra Oslo S til Oslo lufthavn" loading="lazy" width="700" height="1400"></span>
-   <span class="cap"><b>Neste</b><span data-en="A trip planner with every bus and train on a live map, with data from Entur.">Reiseplanlegger med alle bussene og togene på et kart i sanntid, med data fra Entur.</span><span class="m">JavaScript · Entur · Mapbox · <span data-en="live">i drift</span> ↗</span></span>
+   <span class="cap"><b>Neste</b><span data-en="A trip planner with every bus and train on a live map, with data from Entur.">Reiseplanlegger med alle bussene og togene på et kart i sanntid, med data fra Entur.</span><span class="m">JavaScript · Entur · Mapbox</span></span>
   </a>
   <a class="cc" href="https://250.hoppsann.com" target="_blank" rel="noopener">
    <span class="shot"><img src="/v2/img/kode/linje-250.webp" alt="Linje 250: grønn buss i snøen foran boligblokker" loading="lazy" width="1200" height="750"></span>
-   <span class="cap"><b data-en="Route 250">Linje 250</b><span data-en="An arcade game where you drive the 250 bus from Sætre to Nationaltheatret. The route is real data from Entur, Kartverket and OpenStreetMap, shrunk from 45 to 8 km.">Arkadespill der du kjører buss 250 fra Sætre til Nationaltheatret. Ruta er ekte data fra Entur, Kartverket og OpenStreetMap, krympet fra 45 til 8 km.</span><span class="m">Three.js · <span data-en="game">spill</span> ↗</span></span>
+   <span class="cap"><b data-en="Route 250">Linje 250</b><span data-en="An arcade game where you drive the 250 bus from Sætre to Nationaltheatret. The route is real data from Entur, Kartverket and OpenStreetMap, shrunk from 45 to 8 km.">Arkadespill der du kjører buss 250 fra Sætre til Nationaltheatret. Ruta er ekte data fra Entur, Kartverket og OpenStreetMap, krympet fra 45 til 8 km.</span><span class="m">Three.js</span></span>
   </a>
   <a class="cc" href="https://grand-theft-art.hoppsann.com" target="_blank" rel="noopener">
    <span class="shot"><img src="/v2/img/kode/grand-theft-art.webp" alt="Grand Theft Art: en vakt i døra til et rødt bygdemuseum" loading="lazy" width="1200" height="750"></span>
-   <span class="cap"><b>Grand Theft Art</b><span data-en="A first-person sneaking game. Steal real paintings by painting a copy with the mouse and swapping it while no guard is looking.">Snikespill i førsteperson. Du stjeler ekte malerier ved å male en kopi med musa og bytte den ut mens ingen vakter ser.</span><span class="m">Three.js · <span data-en="game">spill</span> ↗</span></span>
+   <span class="cap"><b>Grand Theft Art</b><span data-en="A first-person sneaking game. Steal real paintings by painting a copy with the mouse and swapping it while no guard is looking.">Snikespill i førsteperson. Du stjeler ekte malerier ved å male en kopi med musa og bytte den ut mens ingen vakter ser.</span><span class="m">Three.js</span></span>
   </a>
  </div>
- <div class="seeall up"><a class="btn light" href="/v2/kode/" data-en="See all the code →">Se all koden →</a></div>
+ <div class="seeall up"><a class="btn light" href="/v2/kode/" data-en="All the code">Se all koden</a></div>
 </section>
 
 <!-- 03 FPV: the ribbon turns into a racing line with gates -->
 <section class="sec fpv" id="fpv" data-side="L" data-rib="race">
- <span class="num" aria-hidden="true">03</span>
  <div class="sh up">
-  <div class="tag m"><b>03</b><span data-en="FPV drone">FPV-drone</span></div>
+  
   <h2>FPV</h2>
   <p data-en="I fly FPV, both a tiny whoop in real life and in a simulator. The whoop footage is rough, the simulator shows what I can do.">Jeg flyr FPV, både en tinywhoop i virkeligheten og i simulator. Whoop-videoene er grove, simulatoren viser hva jeg får til.</p>
  </div>
@@ -108,11 +103,10 @@
 
 <!-- 04 LAB: the ribbon turns into a 3D mesh -->
 <section class="sec lab" id="lab" data-side="R" data-rib="mesh">
- <span class="num" aria-hidden="true">04</span>
  <div class="sh up">
-  <div class="tag m"><b>04</b><span data-en="Lab · not finished">Lab · ikke ferdig</span></div>
-  <h2 data-en="3D and the rest">3D og resten</h2>
-  <p data-en="Things I'm still working on. Not finished, but on their way.">Ting jeg fortsatt holder på med. Ikke ferdige, men på vei.</p>
+  
+  <h2>Lab</h2>
+  <p data-en="3D scanning, Gaussian splatting and physics in Blender. None of it is finished yet.">3D-skanning, Gaussian splatting og fysikk i Blender. Ingenting av dette er ferdig ennå.</p>
  </div>
  <div class="three up">
   <figure class="lc">
@@ -128,13 +122,13 @@
    <figcaption><b data-en="Physics in Blender">Fysikk i Blender</b><span data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</span><span class="m">Blender</span></figcaption>
   </figure>
  </div>
- <div class="seeall up"><a class="btn light" href="/v2/lab/" data-en="See the whole lab →">Se hele laben →</a></div>
+ <div class="seeall up"><a class="btn light" href="/v2/lab/" data-en="The whole lab">Se hele laben</a></div>
 </section>
 
 <!-- 05 OM: back to film -->
 <section class="sec paper about" id="om" data-side="L" data-rib="film">
  <div class="up">
-  <div class="tag m"><b>05</b><span data-en="About">Om meg</span></div>
+  
   <p class="lead" data-en="I'm Even, and I go by Hoppsann everywhere. I come up with a lot of ideas, but what I like most is actually making things.">Jeg heter Even og heter Hoppsann overalt på nett. Jeg finner på mange ideer, men det jeg liker aller best er å faktisk lage ting.</p>
   <p data-en="I started with Blender because I wanted to make visual effects. These days I mostly make websites, apps and photos. On the side I have a sim rig and a VW Beetle from around 1968 that I've worked on a little.">Jeg begynte med Blender fordi jeg ville lage visuelle effekter. I dag lager jeg mest nettsider, apper og bilder. Ved siden av har jeg en bilsimulator og en VW Boble fra rundt 1968 som jeg har skrudd litt på.</p>
  </div>
@@ -151,7 +145,7 @@
  <div class="planet"><canvas class="ascii" id="planetAscii" aria-hidden="true"></canvas></div>
  <svg class="lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#d0603a" stroke-width="1.2" opacity=".8"><path d="M1000 470 C 700 520, 450 640, 0 900"/><path d="M1000 520 C 700 580, 460 700, 0 960"/><path d="M1000 570 C 720 640, 480 760, 0 1020"/><path d="M1000 620 C 740 700, 500 820, 0 1080"/><line x1="820" y1="0" x2="820" y2="1000" opacity=".6"/><line x1="560" y1="300" x2="1000" y2="300" opacity=".6"/></g><g transform="translate(820 300)" stroke="#e57a4c" fill="none"><circle r="34" opacity=".8"/><circle r="26" opacity=".7"/><circle r="18" opacity=".6"/><circle r="10" fill="#e57a4c"/><path d="M-90 0H90M0 -90V90M-60 -60L60 60M-60 60L60 -60" stroke-width=".8"/></g></svg>
  <div class="row">
-  <div><span class="m" style="color:var(--amber)" data-en="End of roll 01">Slutt på rull 01</span><h2 data-en="Say hi">Si hei</h2><p data-en="I'm looking for a job in frontend or something visual. Send me an email and I'll answer.">Jeg ser etter jobb innen frontend eller noe visuelt. Send en e-post, så svarer jeg.</p></div>
+  <div><h2 data-en="Say hi">Si hei</h2><p data-en="I'm looking for a job in frontend or something visual. Send me an email and I'll answer.">Jeg ser etter jobb innen frontend eller noe visuelt. Send en e-post, så svarer jeg.</p></div>
   <div><a class="l" href="mailto:contact@hoppsann.com">contact@hoppsann.com <span>↗</span></a><a class="l" href="https://github.com/Hoppsann" target="_blank" rel="noopener">GitHub <span>↗</span></a><a class="l" href="https://www.instagram.com/hopp5ann/" target="_blank" rel="noopener">Instagram <span>↗</span></a><a class="l" href="https://www.youtube.com/@Hopp5ann/featured" target="_blank" rel="noopener">YouTube <span>↗</span></a><a class="l" href="https://www.linkedin.com/in/even-pettersen-3447a93a6/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
    <p class="old m"><a href="/?old" data-en="See the old version">Se den gamle versjonen</a></p></div>
  </div>

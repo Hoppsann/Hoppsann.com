@@ -5,7 +5,7 @@
 // It changes what it is made of on the way, after the part of the
 // page it runs through (data-rib on each section):
 //   film  35mm film with the photos as frames
-//   tape  punched paper tape, the holes spell out real code
+//   code  a strip of code editor, real lines from this file
 //   mesh  a quad mesh like in Blender, with orange vertices
 //   race  an FPV racing line with gates to fly through
 // Each sideways run gets one slow, full roll, and a small twist
@@ -92,53 +92,48 @@ const FILM = (() => {
   return { c, TW, TH, draw, set tex(t) { tex = t; }, scale: 1 };
 })();
 
-// ---------- punched tape: 8 data tracks, the feed track between 3 and 4 ----------
-const TAPE = (() => {
-  const CODE = 'const twist = dir * Math.PI * 2 * smooth(u); // en hel runde, men sakte   writeVerts(top, bottom, phase); requestAnimationFrame(frame); ';
-  const P = 26, TH = 300, TW = CODE.length * P;
+// ---------- code: a strip of editor, real lines from this file run along it ----------
+const CODE = (() => {
+  const TW = 4096, TH = 256;
+  const LINES = [
+    "const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');",
+    'const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);',
+    'twist[k] = dir * Math.PI * 2 * (u * u * u * (u * (u * 6 - 15) + 10));',
+    "fetch('https://api.github.com/users/Hoppsann/repos').then((r) => r.json());",
+    'renderer.render(scene, camera); requestAnimationFrame(frame);',
+  ];
+  const KW = /^(const|let|new|for|false|true|return|if)$/;
   const c = document.createElement('canvas');
   c.width = TW; c.height = TH;
   const g = c.getContext('2d');
   let tex = null;
-  const KW = /^(const|let|return|function|if|for)$/;
   function draw() {
-    g.globalCompositeOperation = 'source-over';
-    const grad = g.createLinearGradient(0, 0, 0, TH);
-    grad.addColorStop(0, '#f3e8cb'); grad.addColorStop(1, '#e6d6ae');
-    g.fillStyle = grad;
+    g.clearRect(0, 0, TW, TH);
+    g.fillStyle = 'rgb(13 17 23 / .9)';
     g.fillRect(0, 0, TW, TH);
-    // printed line under the holes, one character per column
-    g.font = '600 32px "Geist Mono", monospace';
-    g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    const ci = CODE.indexOf('//'), ce = CODE.indexOf('   ', ci);
-    let col = 0;
-    for (const w of CODE.split(/(\W)/)) {
-      for (const ch of w) {
-        g.fillStyle = col >= ci && col < ce ? '#8f8471' : KW.test(w) ? '#c23d0d' : '#2b241d';
-        g.fillText(ch, col * P + P / 2, TH - 28);
-        col++;
+    g.fillStyle = '#ff6a2b';
+    g.fillRect(0, 0, TW, 5);
+    g.fillRect(0, TH - 5, TW, 5);
+    g.font = '500 30px "Geist Mono", monospace';
+    g.textBaseline = 'middle';
+    const cw = g.measureText('M').width;
+    LINES.forEach((line, row) => {
+      const y = 34 + row * 47;
+      let x = -row * 170;                     // stagger the rows a little
+      const toks = line.split(/('[^']*'|\d+(?:\.\d+)?|[A-Za-z_]\w*|\s+|.)/).filter(Boolean);
+      while (x < TW) {
+        for (const tk of toks) {
+          g.fillStyle = tk[0] === "'" ? '#2fe0c8' : /^\d/.test(tk) ? '#f0c674' : KW.test(tk) ? '#ff7b52' : /^\w/.test(tk) ? '#e6edf3' : '#8b949e';
+          if (x > -400) g.fillText(tk, x, y);
+          x += tk.length * cw;
+        }
+        x += cw * 4;
       }
-    }
-    g.fillStyle = 'rgb(43 36 29 / .25)';
-    g.fillRect(0, TH - 82, TW, 2);
-    // holes
-    g.globalCompositeOperation = 'destination-out';
-    const ty = (i) => 24 + i * 22 + (i > 2 ? 22 : 0);
-    for (let i = 0; i < CODE.length; i++) {
-      const x = i * P + P / 2;
-      const code = CODE.charCodeAt(i) & 255;
-      for (let b = 0; b < 8; b++) {
-        if (!(code >> b & 1)) continue;
-        g.beginPath(); g.arc(x, ty(7 - b), 9, 0, Math.PI * 2); g.fill();
-      }
-      g.beginPath(); g.arc(x, 24 + 3 * 22, 5, 0, Math.PI * 2); g.fill();
-    }
-    g.globalCompositeOperation = 'source-over';
+    });
     if (tex) tex.needsUpdate = true;
     dirty = true;
   }
-  return { c, TW, TH, draw, set tex(t) { tex = t; }, scale: 0.95 };
+  return { c, TW, TH, draw, set tex(t) { tex = t; }, scale: 1 };
 })();
 
 // ---------- mesh: quads, white edges, orange vertices ----------
@@ -221,21 +216,21 @@ function makeTex(src) {
 }
 const KINDS = {
   film: { src: FILM, mat: null },
-  tape: { src: TAPE, mat: null },
+  code: { src: CODE, mat: null },
   mesh: { src: MESH, mat: null },
   race: { src: RACE, mat: null },
 };
 KINDS.film.mat = new THREE.MeshStandardMaterial({ map: makeTex(FILM), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.05 });
-KINDS.tape.mat = new THREE.MeshStandardMaterial({ map: makeTex(TAPE), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 });
+KINDS.code.mat = new THREE.MeshBasicMaterial({ map: makeTex(CODE), transparent: true, side: THREE.DoubleSide });
 KINDS.mesh.mat = new THREE.MeshStandardMaterial({ map: makeTex(MESH), transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x332015 });
 KINDS.race.mat = new THREE.MeshBasicMaterial({ map: makeTex(RACE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
 const gateMats = [new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0x5a1a00, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2fe0c8, emissive: 0x0a3a34, roughness: 0.5 })];
 FILM.tex = KINDS.film.mat.map;
-TAPE.tex = KINDS.tape.mat.map;
+CODE.tex = KINDS.code.mat.map;
 const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false });
 
-FILM.draw(); TAPE.draw(); MESH.draw(); RACE.draw();
-document.fonts?.ready.then(() => { FILM.draw(); TAPE.draw(); KINDS.tape.mat.map.needsUpdate = true; });
+FILM.draw(); CODE.draw(); MESH.draw(); RACE.draw();
+document.fonts?.ready.then(() => { FILM.draw(); CODE.draw(); });
 
 let base = null;           // per sample: point, side vector, normal, twist, arc length
 let ys = null;             // page y per sample, made monotonic
@@ -257,6 +252,16 @@ function controlPoints(W) {
   const hero = pageBox(document.getElementById('hero'));
   const secs = [...document.querySelectorAll('[data-side]')].map((el) => ({ el, side: el.dataset.side || 'L', ...pageBox(el) }));
   // the ribbon rises out of the horizon at the bottom of the first screen
+  if (W < 900) {
+    // phone: stay in the left gutter so the content stays clear, roll at each new part
+    const pts = [P(xL, hero.bottom - 30, 120)];
+    secs.forEach((s, i) => {
+      const z = (i % 2 ? -1 : 1) * 60;
+      pts.push(P(xL + (i % 2 ? 6 : -6), s.top + (s.bottom - s.top) * 0.35, z));
+      pts.push(P(xL + (i % 2 ? -6 : 6), s.bottom - 40, -z * 0.5));
+    });
+    return pts;
+  }
   const pts = [P(W * 0.66, hero.bottom * 0.62, -420), P(W * 0.56, hero.bottom * 0.8, -60), P(W * 0.4, hero.bottom - 40, 300)];
 
   secs.forEach((s, i) => {
@@ -298,7 +303,7 @@ function build() {
   renderer.setSize(W, CH, false);
   place(scrollY, H, W);
 
-  width = W < 900 ? 58 : 118;
+  width = W < 900 ? 42 : 118;
   const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');
   const len = curve.getLength();
   const n = Math.max(2, Math.ceil(len / 7));
@@ -318,7 +323,16 @@ function build() {
     sideways[i] = Math.abs(T.x) > 0.35 ? 1 : 0;
   }
   const runs = [];
-  for (let i = 0; i < count;) {
+  if (W < 900) {
+    // no sideways runs on a phone: roll once around every border between parts
+    for (const el of document.querySelectorAll('[data-side]')) {
+      const y = pageBox(el).top;
+      let k = 0;
+      while (k < count - 1 && -pts[k].y < y) k++;
+      if (k > 0 && k < count - 1) runs.push([k, k]);
+    }
+  }
+  for (let i = 0; i < count && W >= 900;) {
     if (sideways[i]) {
       let j = i;
       while (j < count && sideways[j]) j++;

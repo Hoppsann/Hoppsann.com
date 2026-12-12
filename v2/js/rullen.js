@@ -349,7 +349,7 @@
   let lastT = 0;
   const loop = (tm) => {
     requestAnimationFrame(loop);
-    if (tm - lastT < 50) return;            // ~20 fps is plenty for characters
+    if (tm - lastT < (innerWidth < 900 ? 90 : 50)) return;   // 10-20 fps is plenty for characters
     lastT = tm;
     for (const a of anims.values()) if (a.on) a.fn(tm);
   };
@@ -450,7 +450,7 @@
     if (!repoList) return;
     repoList.innerHTML = rows.map((r) => {
       const live = r.homepage;
-      return `<a href="${esc(live || r.html_url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b><span class="ln m">${r.language ? `<i style="--c:${COLORS[r.language] || '#888'}"></i>${esc(r.language)}` : ''}${live ? (r.language ? ' · ' : '') + t('i drift', 'live') : ''} ↗</span>${r.description ? `<p>${esc(r.description)}</p>` : ''}</a>`;
+      return `<a href="${esc(live || r.html_url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b><span class="ln m">${r.language ? `<i style="--c:${COLORS[r.language] || '#888'}"></i>${esc(r.language)}` : ''}${live ? (r.language ? ' · ' : '') + t('i drift', 'live') : ''}</span>${r.description ? `<p>${esc(r.description)}</p>` : ''}</a>`;
     }).join('');
   }
   onLang.push(renderCode);
