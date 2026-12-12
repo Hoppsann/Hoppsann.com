@@ -278,7 +278,13 @@ function controlPoints(W) {
 
 // which material each stretch of the page asks for
 function ribAt() {
-  const marks = [...document.querySelectorAll('[data-rib]')].map((el) => ({ top: pageBox(el).top, kind: el.dataset.rib }));
+  // a part's material starts where the ribbon is back in its lane after the
+  // crossing, so it never changes halfway across the screen
+  const marks = [...document.querySelectorAll('[data-rib]')].map((el) => {
+    const top = pageBox(el).top;
+    const into = el.dataset.side && innerWidth >= 900 ? (parseFloat(getComputedStyle(el).paddingTop) || 0) * 0.8 : 0;
+    return { top: top + into, kind: el.dataset.rib };
+  });
   return (y) => {
     let k = marks[0]?.kind || 'film';
     for (const m of marks) if (m.top <= y) k = m.kind;
@@ -334,8 +340,11 @@ function build() {
   }
   const arc = new Float32Array(count);
   for (let k = 1; k < count; k++) arc[k] = arc[k - 1] + pts[k].distanceTo(pts[k - 1]);
-  // each run gets a full turn, spread out well past the run itself
+  // each run gets a turn, spread out well past the run itself. A full turn on
+  // a wide screen; on a phone the strip is so thin that a full turn reads as
+  // two pinches, so it only flips over once (half a turn) at each border.
   const reach = Math.max(500, H * 0.9);
+  const turn = W < 900 ? Math.PI : Math.PI * 2;
   const twist = new Float32Array(count);
   runs.forEach(([a, b], r) => {
     const prev = r > 0 ? (arc[runs[r - 1][1]] + arc[a]) / 2 : 0;
@@ -343,9 +352,10 @@ function build() {
     const s0 = Math.max(prev, arc[a] - reach), s1 = Math.min(next, arc[b] + reach);
     const dir = r % 2 ? -1 : 1;
     for (let k = 0; k < count; k++) {
-      if (arc[k] < s0 || arc[k] > s1) continue;
-      const u = (arc[k] - s0) / Math.max(1, s1 - s0);
-      twist[k] = dir * Math.PI * 2 * (u * u * u * (u * (u * 6 - 15) + 10));
+      if (arc[k] < s0) continue;
+      // turns add up, so a half turn stays flipped until the next one
+      const u = Math.min(1, (arc[k] - s0) / Math.max(1, s1 - s0));
+      twist[k] += dir * turn * (u * u * u * (u * (u * 6 - 15) + 10));
     }
   });
 
@@ -425,7 +435,7 @@ function makeCodeSeg(k0, k1) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  KINDS.code.mat.opacity = phone ? 0.6 : 0.9;  // it runs under text on a phone
+  KINDS.code.mat.opacity = phone ? 0.85 : 0.9;
   const mesh = new THREE.Mesh(geo, KINDS.code.mat);
   mesh.frustumCulled = false;
   const shadow = new THREE.Object3D();
@@ -583,7 +593,7 @@ function flyDrone(sy, H) {
   const kb = Math.max(k0 + 1, lo), ka = kb - 1;
   const f = Math.max(0, Math.min(1, (target - ys[ka]) / Math.max(1e-3, ys[kb] - ys[ka])));
   const sHead = Math.max(s0 + 1, Math.min(s1 - 1, base[ka * 11 + 10] + (base[kb * 11 + 10] - base[ka * 11 + 10]) * f));
-  // near the end of its stretch it climbs away into the distance instead of parking
+  // near the end of its stretch it shrinks away instead of parking
   const away = Math.max(0, Math.min(1, (target - (ys[k1] - H * 0.45)) / (H * 0.45)));
   const vis = away < 1 && sHead > s0 + 2 && -base[k0 * 11 + 1] < sy + H * 1.2;
   drone.on = vis;
@@ -617,8 +627,8 @@ function flyDrone(sy, H) {
   drone.grp.quaternion.multiply(_q);
   drone.at.copy(P).addScaledVector(N, drone.size * 0.15);
   drone.up.copy(N);
-  drone.at.z -= away * away * 2600;
-  drone.at.y += away * away * H * 0.25;
+  // shrink away in place: moving it back in z would pull it across the content
+  drone.grp.scale.setScalar(drone.size * (1 - away * away));
   drone.grp.position.copy(drone.at).addScaledVector(drone.up, drone.bob * drone.size);
 
   // trails: start at the back ducts and run back along the path
@@ -667,17 +677,10 @@ function update() {
   const sy = scrollY;
   if (sy < T + H * 0.2 || sy + H > T + CH - H * 0.2) place(sy, H);
   const count = ys.length;
-  const phase = reduce ? 0 : sy * 0.002;
-
-  // how much is unrolled: up to a bit below the bottom of the screen
-  let shown = count;
-  if (!reduce) {
-    const limit = sy + H * 0.9;
-    let lo = 0, hi = count - 1;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid] < limit) lo = mid + 1; else hi = mid; }
-    shown = lo;
-  }
-  writeVerts(T - 200, T + CH + 200, phase);
+  // the ribbon lies still on the page, like an object. It used to unroll and
+  // wriggle as you scrolled, and the moving cut end looked odd.
+  const shown = count;
+  // (the vertices were all written once in build)
   for (const s of segs) {
     if (!s.geo) continue;
     if (s.lineK) {
@@ -717,7 +720,7 @@ function writeVerts(top, bottom, phase) {
         if (py < top || py > bottom) return;
         touched = true;
         // same roll as the film: the side vector turns around the path
-        const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);
+        const th = base[o + 9];
         const c = Math.cos(th), sn = Math.sin(th);
         const dx = (base[o + 3] * c + base[o + 6] * sn) * l.sign;
         const dyv = (base[o + 4] * c + base[o + 7] * sn) * l.sign;
@@ -743,7 +746,7 @@ function writeVerts(top, bottom, phase) {
       const py = -base[o + 1];
       if (py < top || py > bottom) continue;
       touched = true;
-      const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);
+      const th = base[o + 9];
       const c = Math.cos(th), s = Math.sin(th);
       const sx = base[o + 3] * c + base[o + 6] * s;
       const syv = base[o + 4] * c + base[o + 7] * s;
