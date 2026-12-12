@@ -49,13 +49,101 @@
   onScroll();
   dial.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
-  // ---------- hero glow follows the pointer a little ----------
-  const hero = $('hero');
+  // ---------- ASCII gradients ----------
+  // The hero horizon and the contact planet are drawn as characters.
+  // Brightness picks the character, the gradient picks its colour,
+  // and the brightest band of the horizon spells out code.
+  const RAMP = ' .,:;-~=+*<>{}[]/#%&@';
+  const CODE = '<hoppsann/>{lager.ting()};';
+  const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const ramp = (stops, t) => {
+    if (t <= stops[0][0]) return stops[0][1];
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const [t0, a] = stops[i - 1], [t1, b] = stops[i], k = (t - t0) / (t1 - t0);
+        return a.map((v, j) => v + (b[j] - v) * k);
+      }
+    }
+    return stops[stops.length - 1][1];
+  };
+  // r,g,b,alpha along the horizon, same stops as the old halftone
+  const HORIZON = [[0, [11, 40, 110, 0.15]], [0.36, [11, 79, 174, 0.55]], [0.54, [...hex('#46c2d6'), 0.85]], [0.64, [...hex('#fff4e6'), 1]], [0.69, [...hex('#ffb07a'), 1]], [0.75, [...hex('#ff6b2c'), 0.95]], [0.83, [...hex('#e2361f'), 0.7]], [0.93, [120, 20, 10, 0]], [1, [0, 0, 0, 0]]];
+
+  function asciiDraw(cv, cell, field) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.font = `500 ${cell.f}px "Geist Mono", ui-monospace, monospace`;
+    g.textBaseline = 'top';
+    let n = 0;
+    for (let y = 0; y < h; y += cell.h) {
+      for (let x = 0; x < w; x += cell.w, n++) {
+        const c = field(x + cell.w / 2, y + cell.h / 2, n);
+        if (!c || c[4] === ' ') continue;
+        g.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${c[3].toFixed(2)})`;
+        g.fillText(c[4], x, y);
+      }
+    }
+  }
+
+  const hero = $('hero'), heroCv = $('heroAscii'), dots = hero.querySelector('.dots');
+  let mx = 0, my = 0;
+  const heroField = () => {
+    const cx = dots.offsetLeft + dots.offsetWidth / 2 + mx;
+    const cy = dots.offsetTop + dots.offsetHeight / 2 + my;
+    const rx = dots.offsetWidth / 2, ry = dots.offsetHeight / 2;
+    const a = (5 * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    return (x, y, n) => {
+      const dx = x - cx, dy = y - cy;
+      const u = (dx * ca - dy * sa) / rx, v = (dx * sa + dy * ca) / ry;
+      const t = Math.sqrt(u * u + v * v);
+      if (t > 0.95) return null;
+      const c = ramp(HORIZON, t);
+      const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
+      // a little grain so the bands break up like print
+      const j = lum + (Math.sin(n * 12.9898) * 43758.5453 % 1) * 0.12;
+      const ch = t > 0.62 && t < 0.665 ? CODE[n % CODE.length] : RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(Math.abs(j) * (RAMP.length - 1))))];
+      return [c[0], c[1], c[2], Math.min(1, c[3] + 0.1), ch];
+    };
+  };
+  const cellFor = () => (innerWidth < 900 ? { w: 6.6, h: 11, f: 10 } : { w: 7.8, h: 13, f: 12 });
+  let heroQueued = false;
+  const drawHero = () => { heroQueued = false; asciiDraw(heroCv, cellFor(), heroField()); };
+  const queueHero = () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(drawHero); } };
+
+  const planet = $('planetAscii');
+  const drawPlanet = () => {
+    const w = planet.clientWidth, h = planet.clientHeight;
+    asciiDraw(planet, cellFor(), (x, y, n) => {
+      const dx = x / w - 0.5, dy = y / h - 0.5;
+      const r = Math.sqrt(dx * dx + dy * dy) * 2;
+      if (r > 1) return null;
+      // lit from the top right, darker toward the lower left limb
+      const lit = Math.max(0, 0.55 + 0.6 * (dx - dy) - 0.35 * r * r);
+      const k = Math.min(RAMP.length - 1, Math.round(lit * (RAMP.length - 1) + (Math.sin(n * 78.233) * 43758.5453 % 1) * 2));
+      return [110, 30, 12, 0.55, RAMP[Math.max(0, k)]];
+    });
+  };
+
+  const redrawAscii = () => { drawHero(); drawPlanet(); };
+  document.fonts?.ready.then(redrawAscii);
+  redrawAscii();
+  let rw = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; redrawAscii(); } });
+
+  // hero horizon follows the pointer a little
   if (!reduce && fine) {
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5) * 50 + 'px');
-      hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5) * 30 + 'px');
+      mx = ((e.clientX - r.left) / r.width - 0.5) * 50;
+      my = ((e.clientY - r.top) / r.height - 0.5) * 30;
+      hero.style.setProperty('--mx', mx + 'px');
+      hero.style.setProperty('--my', my + 'px');
+      queueHero();
     });
   }
 

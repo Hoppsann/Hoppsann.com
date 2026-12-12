@@ -3,7 +3,7 @@
 //
 // A ribbon of 35mm film (sprocket holes, edge print, the photos
 // as frames) follows a spline down the page. It unrolls as you
-// scroll, rolls over a little each time it crosses the page, and a
+// scroll, rolls over slowly each time it crosses the page, and a
 // small twist wave runs along it while you scroll.
 //
 // One world unit = one CSS pixel at z = 0, so the spline is built
@@ -178,28 +178,39 @@ function build() {
   const Z = new THREE.Vector3(0, 0, 1);
   const T = new THREE.Vector3(), S = new THREE.Vector3(), N = new THREE.Vector3();
 
-  // find where the strip runs sideways, and let each of those runs roll over a little and back
+  // find where the strip runs sideways, and give each run one slow, full roll
   const sideways = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(count - 1, i + 1)];
     T.subVectors(b, a).normalize();
     sideways[i] = Math.abs(T.x) > 0.35 ? 1 : 0;
   }
-  const twist = new Float32Array(count);
-  let i = 0, turns = 0;
-  while (i < count) {
+  // collect the sideways runs, then give each one a full turn that is spread out
+  // well past the run itself, so the strip rolls over slowly instead of flipping
+  const runs = [];
+  for (let i = 0; i < count;) {
     if (sideways[i]) {
       let j = i;
       while (j < count && sideways[j]) j++;
-      const dir = turns % 2 ? -1 : 1;
-      for (let k = i; k < j; k++) {
-        const u = (k - i) / Math.max(1, j - 1 - i);
-        twist[k] = dir * 0.8 * Math.sin(Math.PI * u);
-      }
-      turns++;
+      runs.push([i, j - 1]);
       i = j;
     } else i++;
   }
+  const arc = new Float32Array(count);
+  for (let k = 1; k < count; k++) arc[k] = arc[k - 1] + pts[k].distanceTo(pts[k - 1]);
+  const reach = Math.max(500, H * 0.9);
+  const twist = new Float32Array(count);
+  runs.forEach(([a, b], r) => {
+    const prev = r > 0 ? (arc[runs[r - 1][1]] + arc[a]) / 2 : 0;
+    const next = r < runs.length - 1 ? (arc[b] + arc[runs[r + 1][0]]) / 2 : arc[count - 1];
+    const s0 = Math.max(prev, arc[a] - reach), s1 = Math.min(next, arc[b] + reach);
+    const dir = r % 2 ? -1 : 1;
+    for (let k = 0; k < count; k++) {
+      if (arc[k] < s0 || arc[k] > s1) continue;
+      const u = (arc[k] - s0) / Math.max(1, s1 - s0);
+      twist[k] = dir * Math.PI * 2 * (u * u * u * (u * (u * 6 - 15) + 10));
+    }
+  });
 
   let s = 0, maxY = -Infinity;
   for (let k = 0; k < count; k++) {

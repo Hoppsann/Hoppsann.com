@@ -118,8 +118,10 @@ h1,h2,h3,h4{margin:0;font-weight:500;letter-spacing:-.03em;line-height:.98}
   color:var(--white);display:grid;grid-template-rows:auto 1fr auto;padding:92px 0 30px}
 .hero::before{mix-blend-mode:screen;opacity:.12}
 .glow,.dots{position:absolute;left:-12%;right:-30%;bottom:-74vh;height:128vh;border-radius:50%;transform:rotate(-5deg) translate(var(--mx,0),var(--my,0));transition:transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.glow{background:radial-gradient(closest-side,#06235a 0,#0d3f8a 42%,#2fb3a6 57%,#f3e9da 65%,#ff9a5a 71%,#e2361f 80%,rgb(90 15 10/.5) 89%,transparent 100%);filter:blur(24px);opacity:.7}
-.dots{background:radial-gradient(closest-side,#0b4fae 36%,#46c2d6 54%,#fff4e6 64%,#ffb07a 69%,#ff6b2c 75%,#e2361f 83%,transparent 93%);-webkit-mask:radial-gradient(circle,#000 1.35px,transparent 1.85px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.35px,transparent 1.85px) 0 0/5px 5px}
+.glow{background:radial-gradient(closest-side,#06235a 0,#0d3f8a 42%,#2fb3a6 57%,#f3e9da 65%,#ff9a5a 71%,#e2361f 80%,rgb(90 15 10/.5) 89%,transparent 100%);filter:blur(28px);opacity:.5}
+.dots{visibility:hidden}
+/* the gradients are drawn again as ASCII on top of the soft glow (js/rullen.js) */
+.ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .hero .row{position:relative;z-index:2;max-width:1280px;width:100%;margin:0 auto;padding:0 28px}
 .hero h1{font-size:clamp(70px,13vw,196px);letter-spacing:-.045em;font-weight:500}
 .hero .say{align-self:center;text-align:right}
