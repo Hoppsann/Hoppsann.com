@@ -394,7 +394,7 @@ function makeCodeSeg(k0, k1) {
   const phone = innerWidth < 900;
   const lh = phone ? 13 : 17;                 // line height on the page
   const k = lh / CODE.RH;                     // texture px -> page px
-  const maxW = (phone ? 24 : 56) * CODE.cw;   // cut long lines (texture px)
+  const maxW = (phone ? 24 : 38) * CODE.cw;   // cut long lines (texture px)
   const quads = [];
   let nextY = ys[k0] + lh, row = 0;
   for (let s = k0; s <= k1; s++) {
@@ -410,18 +410,16 @@ function makeCodeSeg(k0, k1) {
   const pos = new Float32Array(quads.length * 12), uv = new Float32Array(quads.length * 8), idx = new Uint32Array(quads.length * 6);
   const lines = quads.map((q, i) => {
     const o = q.s * 11;
-    // grow toward the middle of the page: pick the sign of the side vector that does that
-    const want = base[o] < 0 ? 1 : -1;
+    // lines are left-aligned on the (invisible) film: they start at its left
+    // edge, so pick the sign of the side vector that points to the right
     const sx = base[o + 3];
-    const sign = Math.abs(sx) > 0.2 ? want * Math.sign(sx) : 1;
+    const sign = Math.abs(sx) > 0.2 ? Math.sign(sx) : 1;
     const len = q.tw * k;
     const u1 = q.tw / CODE.TW, vTop = 1 - (q.r * CODE.RH) / CODE.TH, vBot = 1 - ((q.r + 1) * CODE.RH) / CODE.TH;
-    // text reads left to right: on the right-hand side it ends at the path
-    const right = want < 0;
-    uv.set(right ? [u1, vTop, 0, vTop, u1, vBot, 0, vBot] : [0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
+    uv.set([0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
     const a = i * 4;
     idx.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6);
-    return { s: q.s, sign, len, h: lh * 0.92 };
+    return { s: q.s, sign, len, h: lh * 0.92, half: width / 2 };
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -572,7 +570,8 @@ function writeVerts(top, bottom, phase) {
         // the path direction T = N x S, the text's height runs along it
         const nx = base[o + 6], ny = base[o + 7], nz = base[o + 8], sx = base[o + 3], sy = base[o + 4], sz = base[o + 5];
         const tx = (ny * sz - nz * sy) * l.h / 2, ty = (nz * sx - nx * sz) * l.h / 2, tz = (nx * sy - ny * sx) * l.h / 2;
-        const x = base[o] - dx * 8, y = base[o + 1] - dyv * 8, z = base[o + 2] - dz * 8;
+        // start at the film's left edge, so the line turns around the film's middle
+        const x = base[o] - dx * l.half, y = base[o + 1] - dyv * l.half, z = base[o + 2] - dz * l.half;
         const ex = x + dx * l.len, ey = y + dyv * l.len, ez = z + dz * l.len;
         // top edge is the one against the scroll direction (T points down the page)
         pos.set([x - tx, y - ty, z - tz, ex - tx, ey - ty, ez - tz, x + tx, y + ty, z + tz, ex + tx, ey + ty, ez + tz], i * 12);
