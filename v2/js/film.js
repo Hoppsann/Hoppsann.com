@@ -7,7 +7,7 @@
 //   film  35mm film with the photos as frames
 //   code  lines of this file's source sticking out from the path
 //   mesh  a quad mesh like in Blender, with blue vertices
-//   drone a small FPV drone (a tiny whoop) flies the path, with a trail
+//   drone a small FPV drone (a tiny whoop) flies the path, with long trails
 // Each sideways run gets one slow, full roll, and a small twist
 // wave runs along it while you scroll.
 //
@@ -444,7 +444,7 @@ function makeSeg(kind, k0, k1, arc) {
 // ---------- the drone ----------
 // A tiny whoop: four ducts, props, a canopy and a camera. It flies the
 // path through the FPV part: it sits a bit below the middle of the screen,
-// rolls with the path (so the twist becomes a barrel roll) and leaves two
+// leans gently into the turns and leaves two
 // thin trails from its back ducts.
 const drone = (() => {
   const grp = new THREE.Group();
@@ -494,7 +494,7 @@ const drone = (() => {
   scene.add(grp);
 
   // two trails, one from each back duct, as thin strips that face the screen
-  const M = 90;
+  const M = 160;
   const trails = [0, 1].map(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * 6), 3).setUsage(THREE.DynamicDrawUsage));
@@ -519,14 +519,15 @@ const drone = (() => {
 
 // the path at arc length s: point, side and normal turned by the twist
 const _P = new THREE.Vector3(), _S = new THREE.Vector3(), _N = new THREE.Vector3();
-function atArc(s, k0, k1) {
+function atArc(s, k0, k1, bank = null) {
   let lo = k0, hi = k1;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (base[mid * 11 + 10] < s) lo = mid + 1; else hi = mid; }
   const kb = Math.max(k0 + 1, lo), ka = kb - 1;
   const oa = ka * 11, ob = kb * 11;
   const f = Math.max(0, Math.min(1, (s - base[oa + 10]) / Math.max(1e-3, base[ob + 10] - base[oa + 10])));
   const L = (i) => base[oa + i] + (base[ob + i] - base[oa + i]) * f;
-  const th = L(9);
+  // the drone ignores the film's full rolls and only banks a little
+  const th = bank === null ? L(9) : bank;
   const c = Math.cos(th), sn = Math.sin(th);
   _P.set(L(0), L(1), L(2));
   _S.set(L(3) * c + L(6) * sn, L(4) * c + L(7) * sn, L(5) * c + L(8) * sn).normalize();
@@ -561,10 +562,24 @@ function flyDrone(sy, H) {
   for (const t of drone.trails) t.visible = vis;
   if (!vis) return;
 
-  // pose: nose along the path, top along the turned normal, nose a little down
-  atArc(sHead, k0, k1);
+  // bank: lean a little into the turn, worked out over a long stretch so it
+  // changes slowly. No full rolls.
+  let turn = 0;
+  for (let j = -4; j <= 4; j++) {
+    const sa = Math.max(s0, Math.min(s1, sHead + j * 120 - 60)), sb = Math.max(s0, Math.min(s1, sHead + j * 120 + 60));
+    atArc(sa, k0, k1, 0); const ax = _P.x, ay = _P.y;
+    atArc((sa + sb) / 2, k0, k1, 0); const bx = _P.x, by = _P.y;
+    atArc(sb, k0, k1, 0);
+    const ux = bx - ax, uy = by - ay, vx = _P.x - bx, vy = _P.y - by;
+    turn += Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  }
+  const bank = Math.max(-0.45, Math.min(0.45, turn * 1.2));
+  drone.bank = bank;
+
+  // pose: nose along the path, top towards the screen, leaning by the bank
+  atArc(sHead, k0, k1, bank);
   const P = _P.clone(), S = _S.clone(), N = _N.clone();
-  atArc(Math.min(s1, sHead + 4), k0, k1);
+  atArc(Math.min(s1, sHead + 4), k0, k1, bank);
   _T.copy(_P).sub(P).normalize();
   if (_T.lengthSq() < 0.5) _T.set(0, -1, 0);
   _M4.makeBasis(S, N, _T.clone().negate());
@@ -576,7 +591,7 @@ function flyDrone(sy, H) {
   drone.grp.position.copy(drone.at).addScaledVector(drone.up, drone.bob * drone.size);
 
   // trails: start at the back ducts and run back along the path
-  const L = Math.min(sHead - s0, H * 1.1);
+  const L = Math.min(sHead - s0, H * 2.4);
   const wid = innerWidth < 900 ? 2.2 : 3.4;
   drone.trails.forEach((tr, side) => {
     const pos = tr.geometry.attributes.position.array;
@@ -584,7 +599,7 @@ function flyDrone(sy, H) {
     let px = 0, py = 0, pz = 0;
     for (let j = 0; j < drone.M; j++) {
       const s = sHead - (L * j) / (drone.M - 1);
-      atArc(s, k0, k1);
+      atArc(s, k0, k1, bank * (1 - j / drone.M));
       // a little behind the drone, from its back ducts, rolling with it
       const x = _P.x + _S.x * off + _N.x * drone.size * 0.12;
       const y = _P.y + _S.y * off + _N.y * drone.size * 0.12;
