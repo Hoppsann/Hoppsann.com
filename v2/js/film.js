@@ -5,7 +5,7 @@
 // It changes what it is made of on the way, after the part of the
 // page it runs through (data-rib on each section):
 //   film  35mm film with the photos as frames
-//   code  a strip of code editor, real lines from this file
+//   code  lines of this file's source sticking out from the path
 //   mesh  a quad mesh like in Blender, with orange vertices
 //   race  an FPV racing line with gates to fly through
 // Each sideways run gets one slow, full roll, and a small twist
@@ -92,48 +92,49 @@ const FILM = (() => {
   return { c, TW, TH, draw, set tex(t) { tex = t; }, scale: 1 };
 })();
 
-// ---------- code: a strip of editor, real lines from this file run along it ----------
-const CODE = (() => {
-  const TW = 4096, TH = 256;
-  const LINES = [
-    "const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');",
-    'const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);',
-    'twist[k] = dir * Math.PI * 2 * (u * u * u * (u * (u * 6 - 15) + 10));',
-    "fetch('https://api.github.com/users/Hoppsann/repos').then((r) => r.json());",
-    'renderer.render(scene, camera); requestAnimationFrame(frame);',
-  ];
-  const KW = /^(const|let|new|for|false|true|return|if)$/;
+// ---------- code: this file's own source, one texture row per line ----------
+// At Kode the ribbon is not a strip: it turns into lines of code that
+// stick out from the path, like the left edge of an editor.
+const CODE = await (async () => {
+  const ROWS = 64, RH = 32, TW = 2048, TH = ROWS * RH, FONT = 22;
+  let src = '';
+  try { src = await (await fetch(import.meta.url)).text(); } catch (e) { /* offline: fall back below */ }
+  let lines = src.split('\n').map((l, i) => [i + 1, l.replace(/\t/g, '  ').replace(/\s+$/, '')]).filter(([, l]) => l.trim() && !/^\s*\/\/ =+/.test(l));
+  if (lines.length < 10) lines = [[1, "const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');"], [2, 'renderer.render(scene, camera);']];
+  const start = Math.max(0, lines.findIndex(([, l]) => l.startsWith('function build')));
+  lines = lines.slice(start).concat(lines.slice(0, start)).slice(0, ROWS);
   const c = document.createElement('canvas');
   c.width = TW; c.height = TH;
   const g = c.getContext('2d');
-  let tex = null;
+  const KW = /^(const|let|new|for|false|true|return|if|else|function|while|continue|await|async|of|import|from)$/;
+  const widths = [];
+  let tex = null, cw = 13.2;
   function draw() {
     g.clearRect(0, 0, TW, TH);
-    g.fillStyle = 'rgb(13 17 23 / .9)';
-    g.fillRect(0, 0, TW, TH);
-    g.fillStyle = '#ff6a2b';
-    g.fillRect(0, 0, TW, 5);
-    g.fillRect(0, TH - 5, TW, 5);
-    g.font = '500 30px "Geist Mono", monospace';
+    g.font = `500 ${FONT}px "Geist Mono", monospace`;
     g.textBaseline = 'middle';
-    const cw = g.measureText('M').width;
-    LINES.forEach((line, row) => {
-      const y = 34 + row * 47;
-      let x = -row * 170;                     // stagger the rows a little
-      const toks = line.split(/('[^']*'|\d+(?:\.\d+)?|[A-Za-z_]\w*|\s+|.)/).filter(Boolean);
-      while (x < TW) {
-        for (const tk of toks) {
-          g.fillStyle = tk[0] === "'" ? '#2fe0c8' : /^\d/.test(tk) ? '#f0c674' : KW.test(tk) ? '#ff7b52' : /^\w/.test(tk) ? '#e6edf3' : '#8b949e';
-          if (x > -400) g.fillText(tk, x, y);
-          x += tk.length * cw;
-        }
-        x += cw * 4;
+    cw = g.measureText('M').width;
+    lines.forEach(([n, line], r) => {
+      const y = r * RH + RH / 2;
+      let x = 0;
+      g.fillStyle = '#5b6470';
+      g.fillText(String(n).padStart(3, ' '), x, y);
+      x += cw * 5;
+      const comment = line.indexOf('//');
+      let col = 0;
+      for (const tk of line.split(/('[^']*'|`[^`]*`|\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|\s+|.)/).filter(Boolean)) {
+        const inC = comment >= 0 && col >= comment;
+        g.fillStyle = inC ? '#6e7781' : /^['`]/.test(tk) ? '#2fe0c8' : /^\d/.test(tk) ? '#f0c674' : KW.test(tk) ? '#ff7b52' : /^[\w$]/.test(tk) ? '#e6edf3' : '#8b949e';
+        if (x + tk.length * cw < TW) g.fillText(tk, x, y);
+        x += tk.length * cw;
+        col += tk.length;
       }
+      widths[r] = Math.min(TW, x);
     });
     if (tex) tex.needsUpdate = true;
     dirty = true;
   }
-  return { c, TW, TH, draw, set tex(t) { tex = t; }, scale: 1 };
+  return { c, TW, TH, RH, ROWS, draw, widths, get count() { return lines.length; }, get cw() { return cw; }, set tex(t) { tex = t; }, scale: 1 };
 })();
 
 // ---------- mesh: quads, white edges, orange vertices ----------
@@ -221,7 +222,7 @@ const KINDS = {
   race: { src: RACE, mat: null },
 };
 KINDS.film.mat = new THREE.MeshStandardMaterial({ map: makeTex(FILM), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.05 });
-KINDS.code.mat = new THREE.MeshBasicMaterial({ map: makeTex(CODE), transparent: true, side: THREE.DoubleSide });
+KINDS.code.mat = new THREE.MeshBasicMaterial({ map: makeTex(CODE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
 KINDS.mesh.mat = new THREE.MeshStandardMaterial({ map: makeTex(MESH), transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, emissive: 0x332015 });
 KINDS.race.mat = new THREE.MeshBasicMaterial({ map: makeTex(RACE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
 const gateMats = [new THREE.MeshStandardMaterial({ color: 0xff6a2b, emissive: 0x5a1a00, roughness: 0.5 }), new THREE.MeshStandardMaterial({ color: 0x2fe0c8, emissive: 0x0a3a34, roughness: 0.5 })];
@@ -230,7 +231,7 @@ CODE.tex = KINDS.code.mat.map;
 const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false });
 
 FILM.draw(); CODE.draw(); MESH.draw(); RACE.draw();
-document.fonts?.ready.then(() => { FILM.draw(); CODE.draw(); });
+document.fonts?.ready.then(() => { FILM.draw(); CODE.draw(); schedule(); });
 
 let base = null;           // per sample: point, side vector, normal, twist, arc length
 let ys = null;             // page y per sample, made monotonic
@@ -391,7 +392,52 @@ function build() {
   dirty = true;
 }
 
+// lines of code: one quad per line, placed every few pixels of page height
+function makeCodeSeg(k0, k1) {
+  const phone = innerWidth < 900;
+  const lh = phone ? 13 : 17;                 // line height on the page
+  const k = lh / CODE.RH;                     // texture px -> page px
+  const maxW = (phone ? 24 : 56) * CODE.cw;   // cut long lines (texture px)
+  const quads = [];
+  let nextY = ys[k0] + lh, row = 0;
+  for (let s = k0; s <= k1; s++) {
+    if (ys[s] < nextY) continue;
+    nextY = ys[s] + lh;
+    const r = row++ % CODE.count;
+    const tw = Math.min(CODE.widths[r] || 0, maxW);
+    if (tw < CODE.cw * 6) continue;           // blank-ish line, leave a gap
+    quads.push({ s, r, tw });
+  }
+  const pos = new Float32Array(quads.length * 12), uv = new Float32Array(quads.length * 8), idx = new Uint32Array(quads.length * 6);
+  quads.forEach((q, i) => {
+    const o = q.s * 11;
+    const x = base[o], y = base[o + 1], z = base[o + 2];
+    const dir = x < 0 ? 1 : -1;               // grow toward the middle of the page
+    const len = q.tw * k, h = lh * 0.92;
+    const x0 = dir > 0 ? x - 8 : x - len + 8, x1 = x0 + len;
+    // tilt each line around its own length with the ribbon's twist, so it still rolls
+    const th = Math.sin(base[o + 9]) * 1.05;  // keep the text from turning upside down
+    const dy = Math.cos(th) * h / 2, dz = Math.sin(th) * h / 2;
+    pos.set([x0, y + dy, z + dz, x1, y + dy, z + dz, x0, y - dy, z - dz, x1, y - dy, z - dz], i * 12);
+    const u1 = q.tw / CODE.TW, vTop = 1 - (q.r * CODE.RH) / CODE.TH, vBot = 1 - ((q.r + 1) * CODE.RH) / CODE.TH;
+    uv.set([0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
+    const a = i * 4;
+    idx.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  KINDS.code.mat.opacity = phone ? 0.6 : 0.9;  // it runs under text on a phone
+  const mesh = new THREE.Mesh(geo, KINDS.code.mat);
+  mesh.frustumCulled = false;
+  const shadow = new THREE.Object3D();
+  scene.add(mesh);
+  return { kind: 'code', k0, k1, geo, mesh, shadow, half: 0, gates: [], lineK: quads.map((q) => q.s) };
+}
+
 function makeSeg(kind, k0, k1, arc) {
+  if (kind === 'code') return makeCodeSeg(k0, k1);
   const K = KINDS[kind];
   const count = k1 - k0 + 1;
   const half = (width * K.src.scale) / 2;
@@ -483,6 +529,12 @@ function update() {
   }
   writeVerts(T - 200, T + CH + 200, phase);
   for (const s of segs) {
+    if (s.lineK) {
+      let n = 0;
+      while (n < s.lineK.length && s.lineK[n] < shown) n++;
+      s.geo.setDrawRange(0, n * 6);
+      continue;
+    }
     const q = Math.max(0, Math.min(s.k1, shown - 1) - s.k0);
     s.geo.setDrawRange(0, q * 6);
     for (const gt of s.gates) gt.visible = gt.userData.k < shown;
@@ -502,6 +554,7 @@ function update() {
 // place the two edge vertices (and their normal) of each sample between page y `top` and `bottom`
 function writeVerts(top, bottom, phase) {
   for (const sg of segs) {
+    if (sg.lineK) continue;                   // lines of code don't move
     const pos = sg.geo.attributes.position.array;
     const nor = sg.geo.attributes.normal.array;
     const half = sg.half;
