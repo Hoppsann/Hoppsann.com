@@ -108,16 +108,31 @@
  <div class="seeall up"><a class="btn light" href="/v2/kode/" data-en="All the code">Se all koden</a></div>
 </section>
 
-<!-- 03 FPV: a tiny whoop flies the path -->
+<!-- 03 FPV: looking through the goggles. A small drone flies across the head.
+     Videos: put the files in /v2/video/ and fill in data-video (mp4), data-webm
+     and data-poster on a .vid. Until then the screen waits for a signal. -->
 <section class="sec fpv" id="fpv" data-side="R" data-rib="drone">
+ <canvas class="fpv-sky" aria-hidden="true"></canvas>
  <div class="sh up">
   <h2>FPV</h2>
-  <p data-en="I fly FPV, both a tiny whoop in real life and in a simulator. The whoop footage is rough, the simulator shows what I can do.">Jeg flyr FPV, både en tinywhoop i virkeligheten og i simulator. Whoop-videoene er grove, simulatoren viser hva jeg får til.</p>
+  <p data-en="Tiny whoop in real life and simulator on screen.">Tinywhoop i virkeligheten og simulator på skjerm.</p>
+  <a class="m sh-x" href="https://www.youtube.com/@Hopp5ann/featured" target="_blank" rel="noopener">YouTube</a>
  </div>
- <div class="two up">
-  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m"><span>TINYWHOOP</span><span>00:00</span><span>3.7V</span><span>RSSI&nbsp;--</span><i class="cross"></i><span class="soon" data-en="Video coming">Video kommer</span></span></div><figcaption><b>Tinywhoop</b><span class="m" data-en="real drone">ekte drone</span></figcaption></figure>
-  <figure class="vid" data-video=""><div class="scr"><canvas class="ascii" data-ascii="static" aria-hidden="true"></canvas><span class="osd m"><span>SIMULATOR</span><span>LAP&nbsp;--:--</span><span>16.4V</span><span>RSSI&nbsp;99</span><i class="cross"></i><span class="soon" data-en="Video coming">Video kommer</span></span></div><figcaption><b data-en="Simulator">Simulator</b><span class="m" data-en="on screen">på skjerm</span></figcaption></figure>
+ <div class="vrow up">
+  <figure class="vid" style="--ar:1.7778" data-video="" data-webm="" data-poster="">
+   <div class="scr"><canvas class="goggle" data-osd="sim" aria-hidden="true"></canvas>
+    <span class="osd m" aria-hidden="true"><span>SIM</span><span class="o-tm">00:00</span><span class="o-v">16.8V</span><span class="o-rs">LQ&nbsp;--</span><i class="cross"></i></span>
+   </div>
+   <figcaption><b data-en="Simulator">Simulator</b><span class="m" data-en="on screen">på skjerm</span></figcaption>
+  </figure>
+  <figure class="vid" style="--ar:1.3333" data-video="" data-webm="" data-poster="">
+   <div class="scr"><canvas class="goggle" data-osd="whoop" aria-hidden="true"></canvas>
+    <span class="osd m" aria-hidden="true"><span>WHOOP</span><span class="o-tm">00:00</span><span class="o-v">4.20V</span><span class="o-rs">RSSI&nbsp;--</span><i class="cross"></i></span>
+   </div>
+   <figcaption><b>Tinywhoop</b><span class="m" data-en="real drone">ekte drone</span></figcaption>
+  </figure>
  </div>
+ <dialog class="vbox" aria-label="Video"><button class="btn light x" type="button" data-en="Close">Lukk</button></dialog>
 </section>
 
 <!-- 04 LAB: the ribbon turns into a 3D mesh -->

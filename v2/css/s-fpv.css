@@ -1,12 +1,55 @@
 /* ========== 03 FPV ==========
    Only #fpv on the front page. Shared tokens, surfaces (.paper .ink .fpv .lab)
-   and layout helpers live in rullen.css: use them, don't change them here. */
-.vid{margin:0}
-.scr{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:#030507;box-shadow:0 0 0 1px rgb(47 224 200/.25),0 30px 40px -26px rgb(0 0 0/.9)}
-.scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.osd{position:absolute;inset:0;padding:14px 16px;display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:6px 12px;color:#e8f6f3;text-shadow:0 0 6px rgb(0 0 0/.9);pointer-events:none}
-.osd .cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:.55;background:linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/100% 1px no-repeat,linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/1px 40% no-repeat}
-.osd .soon{position:absolute;left:50%;top:calc(50% + 44px);transform:translate(-50%,-50%);padding:8px 14px 7px;border-radius:999px;border:1px solid rgb(232 246 243/.3);background:rgb(3 5 7/.55);color:#cfe3df;text-shadow:none;white-space:nowrap}
+   and layout helpers live in rullen.css: use them, don't change them here.
+   Idea: looking through the goggles. Two screens in one justified row,
+   an OSD on top, and a small 3D drone flying across the head. */
+
+/* the drone's canvas lies behind everything in the section */
+#fpv .fpv-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#fpv>.sh,#fpv>.vrow{position:relative;z-index:1}
+
+/* head: h2, lede, and the YouTube link far right on the h2's baseline */
+#fpv .sh{grid-template-columns:minmax(0,max-content) minmax(240px,1fr) auto}
+#fpv .sh-x{justify-self:end;align-self:end;margin-bottom:12px;color:var(--t);text-decoration:none;padding:12px 0 2px;border-bottom:1px solid rgb(47 224 200/.4);transition:color .15s,border-color .15s}
+#fpv .sh-x:hover{color:var(--white);border-color:var(--white)}
+
+/* justified row: same height, width after the format (--ar on each figure) */
+.vrow{display:flex;gap:var(--gutter);max-width:var(--wrap);margin:0 auto;width:100%}
+@media(min-width:1500px){.vrow{max-width:1320px}}
+.vid{margin:0;flex:var(--ar) 1 0;min-width:0}
+.scr{position:relative;aspect-ratio:var(--ar);overflow:hidden;border-radius:var(--r);background:#030507;box-shadow:0 0 0 1px rgb(255 255 255/.12),var(--shadow)}
+.scr canvas.goggle{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;background:#030507}
+/* a dark corner fade like the lens of the goggles */
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 95% at 50% 50%,transparent 62%,rgb(0 0 0/.55))}
+
+/* OSD, Betaflight-like: corners plus the cross in the middle */
+.osd{position:absolute;inset:0;z-index:2;padding:14px 18px;display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:6px 12px;color:#e8f6f3;text-shadow:0 0 4px rgb(0 0 0/.9),0 0 1px #000;pointer-events:none;font-variant-numeric:tabular-nums;transition:opacity .3s}
+.osd>span:nth-child(even){text-align:right}
+.osd .cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:.6;background:linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/100% 1px no-repeat,linear-gradient(#e8f6f3,#e8f6f3) 50% 50%/1px 40% no-repeat}
+.osd .lo{color:var(--orange)}
+.vid.playing .osd{opacity:.7}
+/* real footage: keep the name and the cross, no made-up numbers on top */
+.vid.has .osd>span:not(:first-child){display:none}
+
+/* reduced motion: no autoplay, a small play button on the poster */
+.vplay{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);min-height:46px;padding:12px 20px 10px;border-radius:999px;border:1px solid rgb(232 246 243/.5);background:rgb(3 5 7/.6);color:#e8f6f3;font:500 13px/1 var(--mono);cursor:pointer}
+.vplay:hover{background:var(--o);border-color:var(--o)}
+
 .vid figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
-.vid figcaption b{font-size:22px;letter-spacing:-.015em}
+.vid figcaption b{font-size:var(--t-h3);font-weight:600;letter-spacing:-.015em}
 .vid figcaption .m{color:var(--t)}
+@media(hover:hover){.vid.has:hover figcaption b{color:#7d9dff}}
+
+/* full screen video with sound */
+.vbox video{max-width:92vw;max-height:84dvh;display:block;border-radius:var(--r);background:#000}
+
+@media(max-width:900px){
+  #fpv .sh{grid-template-columns:1fr auto}
+  #fpv .sh h2{grid-column:1}
+  #fpv .sh p{grid-column:1/-1;grid-row:2}
+  #fpv .sh-x{grid-column:2;grid-row:1;margin-bottom:6px}
+  .vrow{flex-direction:column;gap:24px}
+  .vid{flex:none}
+  .osd{padding:10px 12px;font-size:11px}
+}
