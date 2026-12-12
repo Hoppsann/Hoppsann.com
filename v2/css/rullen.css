@@ -127,7 +127,7 @@ svg.defs{position:absolute;width:0;height:0}
 .hero .row{position:relative;z-index:2;max-width:1320px;width:100%;margin:0 auto;padding:0 40px}
 .hin{grid-row:1;align-self:center;width:100%;padding:0 44px}
 .who{color:#ffb27a;margin:0 0 14px}
-.hero h1{font-size:clamp(76px,13.2vw,214px);letter-spacing:-.06em;font-weight:600;line-height:.8;margin-left:-.05em;text-shadow:0 2px 40px rgb(11 13 18/.5)}
+.hero h1{font-size:clamp(76px,11.6vw,200px);letter-spacing:-.06em;font-weight:600;line-height:.8;margin-left:-.05em;text-shadow:0 2px 40px rgb(11 13 18/.5)}
 .hin .intro{max-width:30ch;font-size:clamp(19px,1.6vw,23px);line-height:1.4;color:#dfe3ea;text-shadow:0 1px 14px rgb(11 13 18/.9);margin:30px 0 0}
 .reach{display:flex;gap:26px;flex-wrap:wrap;margin:28px 0 0;font-size:17px}
 .reach .btn.o{text-decoration:none}
@@ -283,16 +283,18 @@ dialog .x{position:fixed;top:16px;right:16px}
   .dial::after{top:-2px;margin-left:-4px;border-width:4px;border-top-width:6px}
   .hero,.sec,.end{border-radius:20px}
   /* hero: portrait on top, name and text under it, all on the first screen */
-  .hero{padding:0;grid-template-rows:1fr auto auto;min-height:calc(100svh - 12px)}
-  .me{left:0;right:0;top:0;bottom:auto;width:auto;height:60svh;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 98%);mask-image:linear-gradient(to bottom,#000 62%,transparent 98%)}
-  .me img{object-position:50% 30%}
-  .hin{grid-row:2;padding:0 20px}
+  /* the portrait is its own block on top, the horizon of characters starts
+     where it fades out, so it never lies across the face */
+  .hero{padding:0;grid-template-rows:auto 1fr auto;min-height:calc(100svh - 12px)}
+  .me{position:relative;grid-row:1;height:clamp(230px,calc(100svh - 420px),56svh);width:auto;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 72%,transparent 100%)}
+  .me img{object-position:50% 42%}
+  .hin{grid-row:2;align-self:end;padding:0 20px;margin-top:-6px}
   .who{margin-bottom:8px}
   .hero h1{font-size:18.4vw}
   .hin .intro{font-size:16.5px;margin-top:14px}
   .reach{margin-top:18px}
   /* the four parts as one short row, names only */
-  .hjump{grid-row:3;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;padding-right:62px}
+  .hjump{grid-row:3;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px}
   .hjump a,.hjump a:first-child{padding:15px 0 17px;border-left:1px solid rgb(244 243 239/.16);text-align:center;justify-items:center}
   .hjump a:first-child{border-left:0}
   .hjump b{font-size:16px}.hjump span{display:none}
@@ -329,3 +331,12 @@ dialog .x{position:fixed;top:16px;right:16px}
 html.no-rib{--pad:48px}
 @media(min-width:901px){html.no-rib .sec{padding-top:120px;padding-bottom:120px}}
 @media(max-width:900px){html.no-rib{--pad:18px}}
+/* short phones (iPhone SE and the like): a tighter hero, so the portrait keeps its room */
+@media(max-width:900px) and (max-height:700px){
+  .hero h1{font-size:16vw}
+  .hin .intro{font-size:15px;margin-top:10px}
+  .reach{margin-top:14px}
+  .reach .btn{min-height:42px;padding:10px 18px 9px}
+  .hjump{margin-top:16px}
+  .hjump a,.hjump a:first-child{padding:12px 0 14px}
+}

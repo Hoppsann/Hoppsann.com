@@ -124,19 +124,25 @@
     const w = heroCv.clientWidth, h = heroCv.clientHeight, phone = innerWidth < 900;
     let cx, cy, rx, ry;
     if (hasMe && phone) { cx = 0.55 * w; cy = 1.0 * h; rx = 1.05 * w; ry = 0.9 * h; }
-    else if (hasMe) { cx = 0.66 * w; cy = 1.25 * h; rx = 0.75 * w; ry = 0.85 * h; }
+    // desktop: a wide, flat planet whose bright rim sits low, under the chin and
+    // shoulders, so the face stays clear
+    else if (hasMe) { cx = 0.6 * w; cy = 1.3 * h; rx = 1.05 * w; ry = 0.82 * h; }
     else { cx = 0.8 * w; cy = 1.45 * h; rx = 0.55 * w; ry = 1.1 * h; }
     cx += mx; cy += my;
     const a = (-4 * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
     // phone: a flatter horizon under the face, so the portrait stays clean
     const flat = hasMe && phone;
-    // the bright rim sits just above the name, the calm inside is under the text
-    const y0 = flat ? hero.querySelector('.hin').offsetTop - 0.215 * h : 0;
+    // phone: the horizon starts where the portrait has faded out, so the
+    // characters never cover the face; the calm inside is under the text
+    const me = hero.querySelector('.me');
+    const span = 0.26 * h;
+    // on short phones the text starts higher up: keep the bright rim above the name
+    const y0 = flat ? Math.min(me.offsetTop + me.offsetHeight * 0.97, hero.querySelector('.hin').offsetTop - span * 0.4) - span * 0.3 : 0;
     return (x, y, n) => {
       const dx = x - cx, dy = y - cy;
       const u = (dx * ca - dy * sa) / rx, v = (dx * sa + dy * ca) / ry;
       const q = (x - 0.5 * w - mx) / w;
-      const r = flat ? Math.max(0, 0.93 - ((y - y0 - my) / (0.4 * h)) * 0.93 + 0.3 * q * q) : Math.sqrt(u * u + v * v);
+      const r = flat ? Math.max(0, 0.93 - ((y - y0 - my) / span) * 0.93 + 0.3 * q * q) : Math.sqrt(u * u + v * v);
       if (r > 0.93) return null;
       const c = ramp(HORIZON, r);
       const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
