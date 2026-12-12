@@ -2,21 +2,32 @@
   "rewrites": [
     {
       "source": "/",
-      "has": [{ "type": "query", "key": "new" }],
-      "destination": "/v2/index.html"
+      "has": [
+        {
+          "type": "query",
+          "key": "old"
+        }
+      ],
+      "destination": "/old.html"
     }
   ],
   "headers": [
     {
       "source": "/(img|models|fonts)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     },
     {
       "source": "/v2/(img|fonts)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
   ]
