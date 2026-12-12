@@ -114,12 +114,9 @@ const CODE = await (async () => {
     g.font = `500 ${FONT}px "Geist Mono", monospace`;
     g.textBaseline = 'middle';
     cw = g.measureText('M').width;
-    lines.forEach(([n, line], r) => {
+    lines.forEach(([, line], r) => {
       const y = r * RH + RH / 2;
       let x = 0;
-      g.fillStyle = '#5b6470';
-      g.fillText(String(n).padStart(3, ' '), x, y);
-      x += cw * 5;
       const comment = line.indexOf('//');
       let col = 0;
       for (const tk of line.split(/('[^']*'|`[^`]*`|\d+(?:\.\d+)?|[A-Za-z_$][\w$]*|\s+|.)/).filter(Boolean)) {
@@ -404,28 +401,27 @@ function makeCodeSeg(k0, k1) {
     if (ys[s] < nextY) continue;
     nextY = ys[s] + lh;
     const r = row++ % CODE.count;
-    const tw = Math.min(CODE.widths[r] || 0, maxW);
-    if (tw < CODE.cw * 6) continue;           // blank-ish line, leave a gap
+    // cut each line at its own length, so the edge is ragged like real code
+    const rnd = Math.sin((s + 1) * 12.9898) * 43758.5453 % 1;
+    const tw = Math.min(CODE.widths[r] || 0, maxW * (0.25 + 0.75 * Math.abs(rnd)));
+    if (tw < CODE.cw * 4) continue;           // blank-ish line, leave a gap
     quads.push({ s, r, tw });
   }
   const pos = new Float32Array(quads.length * 12), uv = new Float32Array(quads.length * 8), idx = new Uint32Array(quads.length * 6);
-  quads.forEach((q, i) => {
+  const lines = quads.map((q, i) => {
     const o = q.s * 11;
-    const x = base[o], y = base[o + 1], z = base[o + 2];
+    const x = base[o];
     const dir = x < 0 ? 1 : -1;               // grow toward the middle of the page
-    const len = q.tw * k, h = lh * 0.92;
-    const x0 = dir > 0 ? x - 8 : x - len + 8, x1 = x0 + len;
-    // tilt each line around its own length with the ribbon's twist, so it still rolls
-    const th = Math.sin(base[o + 9]) * 1.05;  // keep the text from turning upside down
-    const dy = Math.cos(th) * h / 2, dz = Math.sin(th) * h / 2;
-    pos.set([x0, y + dy, z + dz, x1, y + dy, z + dz, x0, y - dy, z - dz, x1, y - dy, z - dz], i * 12);
+    const len = q.tw * k;
+    const x0 = dir > 0 ? x - 8 : x - len + 8;
     const u1 = q.tw / CODE.TW, vTop = 1 - (q.r * CODE.RH) / CODE.TH, vBot = 1 - ((q.r + 1) * CODE.RH) / CODE.TH;
     uv.set([0, vTop, u1, vTop, 0, vBot, u1, vBot], i * 8);
     const a = i * 4;
     idx.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6);
+    return { s: q.s, x0, x1: x0 + len, h: lh * 0.92 };
   });
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   KINDS.code.mat.opacity = phone ? 0.6 : 0.9;  // it runs under text on a phone
@@ -433,7 +429,7 @@ function makeCodeSeg(k0, k1) {
   mesh.frustumCulled = false;
   const shadow = new THREE.Object3D();
   scene.add(mesh);
-  return { kind: 'code', k0, k1, geo, mesh, shadow, half: 0, gates: [], lineK: quads.map((q) => q.s) };
+  return { kind: 'code', k0, k1, geo, mesh, shadow, half: 0, gates: [], lineK: quads.map((q) => q.s), lines };
 }
 
 function makeSeg(kind, k0, k1, arc) {
@@ -554,7 +550,24 @@ function update() {
 // place the two edge vertices (and their normal) of each sample between page y `top` and `bottom`
 function writeVerts(top, bottom, phase) {
   for (const sg of segs) {
-    if (sg.lineK) continue;                   // lines of code don't move
+    if (sg.lines) {
+      // each line of code spins around its own length, a turn that travels
+      // along the path as you scroll, like the film rolling
+      const pos = sg.geo.attributes.position.array;
+      let touched = false;
+      sg.lines.forEach((l, i) => {
+        const o = l.s * 11;
+        const py = -base[o + 1];
+        if (py < top || py > bottom) return;
+        touched = true;
+        const th = base[o + 9] + base[o + 10] * 0.0045 - phase * 1.6;
+        const dy = Math.cos(th) * l.h / 2, dz = Math.sin(th) * l.h / 2;
+        const y = base[o + 1], z = base[o + 2];
+        pos.set([l.x0, y + dy, z + dz, l.x1, y + dy, z + dz, l.x0, y - dy, z - dz, l.x1, y - dy, z - dz], i * 12);
+      });
+      if (touched) sg.geo.attributes.position.needsUpdate = true;
+      continue;
+    }
     const pos = sg.geo.attributes.position.array;
     const nor = sg.geo.attributes.normal.array;
     const half = sg.half;
