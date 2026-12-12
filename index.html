@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://hoppsann.com/">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" type="image/png" href="/img/favicon.png">
-<link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/v2/fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/v2/img/meg-1400.webp" imagesrcset="/v2/img/meg-800.webp 800w, /v2/img/meg-1400.webp 1400w" imagesizes="(max-width:900px) 100vw, 58vw">
 <link rel="stylesheet" href="/v2/css/rullen.css">
 <!-- one file per section, so each part can be worked on alone -->
@@ -25,7 +25,7 @@
 
 <header class="top">
  <span class="chip"><a class="logo hop" href="/" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></a></span>
- <nav class="chip" aria-label="Snarveier"><a href="#foto" data-en="Photo">Foto</a><a href="#kode" data-en="Code">Kode</a><a href="#fpv">FPV</a><a href="#lab">Lab</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a></nav>
+ <nav class="chip" aria-label="Snarveier"><a href="#foto" data-en="Photo">Foto</a><a href="#kode" data-en="Code">Kode</a><a href="#fpv">FPV</a><a href="#verksted" data-en="Workshop">Verksted</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a></nav>
  <span class="chip"><button class="sw" id="lang" type="button" role="switch" aria-checked="false" aria-label="English"><span class="no">NO</span><i class="tr"></i><span class="en">EN</span></button></span>
 </header>
 
@@ -46,7 +46,7 @@
   <a href="#foto"><b data-en="Photo">Foto</b><span data-en="Infrared and architecture">Infrarødt og arkitektur</span></a>
   <a href="#kode"><b data-en="Code">Kode</b><span data-en="Apps and games">Apper og spill</span></a>
   <a href="#fpv"><b>FPV</b><span data-en="Tiny whoop and simulator">Tinywhoop og simulator</span></a>
-  <a href="#lab"><b>Lab</b><span data-en="3D and scanning">3D og skanning</span></a>
+  <a href="#verksted"><b data-en="Workshop">Verksted</b><span data-en="3D and scanning">3D og skanning</span></a>
  </nav>
 </section>
 
@@ -137,19 +137,19 @@
  <dialog class="vbox" aria-label="Video"><button class="btn light x" type="button" data-en="Close">Lukk</button></dialog>
 </section>
 
-<!-- 04 LAB: the ribbon turns into a 3D mesh -->
-<section class="sec lab" id="lab" data-side="L" data-rib="mesh">
+<!-- 04 VERKSTED (workshop): 3D scan, splats, physics -->
+<section class="sec lab" id="verksted" data-side="L" data-rib="mesh">
  <div class="sh up">
-  <h2>Lab</h2>
+  <h2 data-en="Workshop">Verksted</h2>
   <p data-en="3D scanning, Gaussian splatting and physics in Blender. None of it is finished yet.">3D-skanning, Gaussian splatting og fysikk i Blender. Ingenting av dette er ferdig ennå.</p>
  </div>
  <div class="labg up">
   <figure class="lab-main">
    <div class="lab-stage">
-    <canvas class="ascii face" data-face aria-label="3D-skann av hodet mitt, tegnet med bokstaver. Dra for å snu det." role="img"></canvas>
+    <canvas class="ascii face" data-face aria-label="3D-skann av hodet mitt. Dra for å snu det." role="img"></canvas>
     <span class="lab-hint m" aria-hidden="true" data-en="drag to turn">dra for å snu</span>
    </div>
-   <figcaption><b data-en="3D scan of my head">3D-skann av hodet mitt</b><span data-en="Every character is a point from the scan, and the light decides which character it becomes.">Hvert tegn er et punkt fra skannet, og lyset bestemmer hvilket tegn det blir.</span><span class="m" data-en="3D scanning">3D-skanning</span></figcaption>
+   <figcaption><b data-en="3D scan of my head">3D-skann av hodet mitt</b><span data-en="Scanned with my phone. These are the actual points from the scan.">Skannet med mobilen. Det du ser er punktene fra selve skannet.</span><span class="m" data-en="3D scanning">3D-skanning</span></figcaption>
   </figure>
   <div class="lab-side">
    <article class="lab-row" data-splat="/v2/splat/scene.json">
@@ -160,10 +160,10 @@
     <div class="lab-box"><canvas class="ascii" data-ascii="boxes" aria-hidden="true"></canvas></div>
     <div class="lab-txt"><h3 data-en="Physics in Blender">Fysikk i Blender</h3><p data-en="Rigid bodies and water. The reason I started with 3D in the first place.">Rigid body og vann. Grunnen til at jeg begynte med 3D i det hele tatt.</p><span class="m">Blender</span></div>
    </article>
-   <p class="lab-more"><span data-en="Also in the lab:">Også i laben:</span> <a href="/v2/lab/#resten" data-en="FPV and local AI">FPV og lokal AI</a></p>
+   <p class="lab-more"><span data-en="Also in the workshop:">Også i verkstedet:</span> <a href="/v2/verksted/#resten" data-en="FPV and local AI">FPV og lokal AI</a></p>
   </div>
  </div>
- <div class="seeall up"><a class="btn light" href="/v2/lab/" data-en="The whole lab">Se hele laben</a></div>
+ <div class="seeall up"><a class="btn light" href="/v2/verksted/" data-en="The whole workshop">Se hele verkstedet</a></div>
 </section>
 
 <!-- 05 OM: back to film -->

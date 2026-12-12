@@ -39,7 +39,7 @@
       const long = i % 5 === 0;
       const r1 = 46, r2 = long ? 38 : 42;
       svg += `<line x1="${50 + Math.sin(a) * r1}" y1="${50 - Math.cos(a) * r1}" x2="${50 + Math.sin(a) * r2}" y2="${50 - Math.cos(a) * r2}" stroke="#2b2a27" stroke-width="${long ? 1.6 : 0.8}"/>`;
-      if (long) svg += `<text x="${50 + Math.sin(a) * 31}" y="${50 - Math.cos(a) * 31 + 3}" font-size="8" text-anchor="middle" font-family="Geist Mono, monospace" fill="${i === 0 ? '#e2361f' : '#2b2a27'}">${i}</text>`;
+      if (long) svg += `<text x="${50 + Math.sin(a) * 31}" y="${50 - Math.cos(a) * 31 + 3}" font-size="8" text-anchor="middle" font-family="Archivo, sans-serif" fill="${i === 0 ? '#e2361f' : '#2b2a27'}">${i}</text>`;
     }
     $('ticks').innerHTML = svg;
     const turn = () => {
@@ -85,7 +85,6 @@
   // Gradients, the face scan and the little animations are drawn as characters.
   // Brightness picks the character, the gradient picks its colour.
   const RAMP = ' .,:;-~=+*<>{}[]/#%&@';
-  const FACE = ' .:-=+*#%@';
   const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const pick = (v) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1))))];
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -109,7 +108,7 @@
     const g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    g.font = `500 ${cell.f}px "Geist Mono", ui-monospace, monospace`;
+    g.font = `500 ${cell.f}px ui-monospace, Menlo, Consolas, monospace`;
     g.textBaseline = 'top';
     let n = 0;
     for (let y = 0; y < h; y += cell.h) {
@@ -217,43 +216,81 @@
     });
   };
 
-  // ---------- animated ASCII ----------
+  // ---------- the moving pictures in Verksted (and the FPV screens) ----------
   // Each one draws a frame from a time value. They only run while on screen.
+  // These are drawn as pixels and shapes, not characters.
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const prep = (cv) => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return null;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    return { g, w, h };
+  };
+  // draw a small image (cols x rows, one colour per cell) scaled up to the canvas
+  const buf = document.createElement('canvas');
+  function blockDraw(cv, cols, rows, field, smooth) {
+    const P = prep(cv);
+    if (!P) return;
+    buf.width = cols; buf.height = rows;
+    const bg = buf.getContext('2d');
+    const img = bg.createImageData(cols, rows), d = img.data;
+    for (let r = 0, n = 0; r < rows; r++) for (let c = 0; c < cols; c++, n++) {
+      const v = field(c, r, n);
+      if (!v) continue;
+      d[n * 4] = v[0]; d[n * 4 + 1] = v[1]; d[n * 4 + 2] = v[2]; d[n * 4 + 3] = v[3] * 255;
+    }
+    bg.putImageData(img, 0, 0);
+    P.g.imageSmoothingEnabled = !!smooth;
+    P.g.drawImage(buf, 0, 0, P.w, P.h);
+  }
   const anims = new Map();
   const ANIM = {
-    // Gaussian splats: soft coloured blobs drifting around
+    // Gaussian splatting: a cloud of soft, stretched, see-through blobs that
+    // together make a shape, turning slowly, drawn back to front
     splat(cv) {
-      const blobs = Array.from({ length: 7 }, (_, i) => ({
-        x: rnd(i + 1), y: rnd(i + 11), s: 0.12 + rnd(i + 21) * 0.14, a: rnd(i + 31) * Math.PI, k: 0.4 + rnd(i + 41) * 0.5,
-        c: [hex('#2fe0c8'), hex('#f07aa6'), hex('#ff8a3d'), hex('#fff4e6')][i % 4],
-      }));
+      const N = 150, cols = [hex('#2fe0c8'), hex('#f07aa6'), hex('#ffb27a'), hex('#eef4ff'), hex('#4f7cff')];
+      const S = Array.from({ length: N }, (_, i) => {
+        // points on a lumpy sphere (a stone, a bush), a few loose ones outside
+        const u = rnd(i + 1) * 2 - 1, t = rnd(i + 7) * Math.PI * 2, rr = 0.62 + 0.18 * rnd(i + 13) + (i % 11 === 0 ? 0.3 : 0);
+        const q = Math.sqrt(1 - u * u);
+        return { x: q * Math.cos(t) * rr, y: u * rr * 0.85, z: q * Math.sin(t) * rr, s: 0.06 + rnd(i + 19) * 0.09, a: rnd(i + 23) * Math.PI, e: 0.3 + rnd(i + 29) * 0.5, c: cols[Math.floor(rnd(i + 31) * (u > 0.2 ? 4 : 5))] };
+      });
       return (tm) => {
-        const w = cv.clientWidth, h = cv.clientHeight;
-        const B = blobs.map((b, i) => ({ ...b, x: (b.x + 0.06 * Math.sin(tm * 0.0004 * (i + 1))) * w, y: (b.y + 0.05 * Math.cos(tm * 0.0005 * (i + 2))) * h, a: b.a + tm * 0.0002 }));
-        asciiDraw(cv, cellFor(), (x, y) => {
-          let r = 0, g = 0, bl = 0, wt = 0;
-          for (const b of B) {
-            const dx = x - b.x, dy = y - b.y, ca = Math.cos(b.a), sa = Math.sin(b.a);
-            const u = (dx * ca + dy * sa) / (b.s * w), v = (-dx * sa + dy * ca) / (b.s * w * 0.45);
-            const e = Math.exp(-(u * u + v * v)) * b.k;
-            r += b.c[0] * e; g += b.c[1] * e; bl += b.c[2] * e; wt += e;
-          }
-          if (wt < 0.04) return null;
-          const k = Math.min(1, wt);
-          return [r / wt, g / wt, bl / wt, Math.min(1, 0.25 + k), pick(k)];
-        });
+        const P = prep(cv);
+        if (!P) return;
+        const { g, w, h } = P, yaw = tm * 0.00025, cy = Math.cos(yaw), sy = Math.sin(yaw), R = Math.min(w, h) * 0.42;
+        const pts = S.map((p) => ({ p, x: p.x * cy + p.z * sy, z: -p.x * sy + p.z * cy })).sort((a, b) => a.z - b.z);
+        g.globalCompositeOperation = 'lighter';
+        for (const { p, x, z } of pts) {
+          const k = 1 / (1.6 - z * 0.5), px = w / 2 + x * R * k, py = h / 2 - p.y * R * k, rad = p.s * R * k * 1.4;
+          g.save();
+          g.translate(px, py); g.rotate(p.a + yaw * 0.5); g.scale(1, p.e);
+          const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad);
+          const al = 0.22 + 0.25 * (z + 1) / 2;
+          gr.addColorStop(0, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${al})`);
+          gr.addColorStop(1, `rgba(${p.c[0]},${p.c[1]},${p.c[2]},0)`);
+          g.fillStyle = gr;
+          g.beginPath(); g.arc(0, 0, rad, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+        g.globalCompositeOperation = 'source-over';
       };
     },
     // rigid bodies: boxes fall, land and stack, then the pile is cleared
     boxes(cv) {
       let boxes = [], next = 0, off = null;
+      const U = 8;   // one grid unit in px
+      const fills = ['#2f5cff', '#e3e1db', '#4f7cff', '#ff6a2b', '#1d3fc4', '#c9c7c1'];
       const run = (tm) => {
-        const cell = cellFor();
-        const cols = Math.floor(cv.clientWidth / cell.w), rows = Math.floor(cv.clientHeight / cell.h);
+        const cols = Math.floor(cv.clientWidth / U), rows = Math.floor(cv.clientHeight / U) - 1;
         const ground = new Array(cols).fill(rows);
         if (tm > next) {
-          const bw = 6 + Math.floor(rnd(tm) * 6), bh = 3 + Math.floor(rnd(tm + 1) * 3);
-          boxes.push({ x: Math.floor(rnd(tm + 2) * Math.max(1, cols - bw)), y: -bh, w: bw, h: bh, v: 0, rest: false });
+          const bw = 4 + Math.floor(rnd(tm) * 6), bh = 3 + Math.floor(rnd(tm + 1) * 4);
+          boxes.push({ x: Math.floor(rnd(tm + 2) * Math.max(1, cols - bw)), y: -bh, w: bw, h: bh, v: 0, rest: false, f: fills[boxes.length % fills.length] });
           next = tm + 650;
         }
         for (const b of boxes) {
@@ -267,8 +304,8 @@
           b.y += b.v;
           if (b.y + b.h >= floor) { b.y = floor - b.h; b.rest = true; for (let i = b.x; i < b.x + b.w; i++) ground[i] = b.y; }
         }
-        if (Math.min(...ground) < 3) boxes = [];
-        return { cell, cols, rows };
+        if (Math.min(...ground) < 4) boxes = [];
+        return rows;
       };
       return (tm) => {
         // skip ahead so the card never starts empty
@@ -278,36 +315,34 @@
           while (t < 15000 && boxes.filter((b) => b.rest).length < 8) { run(t); t += 50; }
           off = t - tm;
         }
-        const { cell, cols, rows } = run(tm + off);
-        const grid = new Map();
+        const rows = run(tm + off);
+        const P = prep(cv);
+        if (!P) return;
+        const { g, w } = P;
+        g.fillStyle = 'rgba(244,243,239,.35)';
+        g.fillRect(0, rows * U, w, 1);
         for (const b of boxes) {
-          const y0 = Math.round(b.y);
-          for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) {
-            const top = j === 0, bot = j === b.h - 1, l = i === 0, r = i === b.w - 1;
-            grid.set((y0 + j) * cols + b.x + i, (top || bot) && (l || r) ? '+' : top || bot ? '-' : l || r ? '|' : '.');
-          }
+          const x = b.x * U + 1, y = b.y * U + 1, bw = b.w * U - 2, bh = b.h * U - 2;
+          g.fillStyle = b.f;
+          g.beginPath(); g.roundRect(x, y, bw, bh, 3); g.fill();
+          g.fillStyle = 'rgba(0,0,0,.18)';          // a little shade on the right and bottom
+          g.fillRect(x + bw - 4, y + 3, 4, bh - 3); g.fillRect(x + 3, y + bh - 4, bw - 3, 4);
         }
-        asciiDraw(cv, cell, (x, y) => {
-          const cx = Math.floor(x / cell.w), cy = Math.floor(y / cell.h);
-          if (cy === rows - 1 + 1) return [240, 238, 232, 0.5, '='];
-          const ch = grid.get(cy * cols + cx);
-          if (!ch) return null;
-          return ch === '.' ? [95, 135, 255, 0.6, ':'] : [244, 243, 239, 0.95, ch];
-        });
       };
     },
-    // local AI: an image comes out of the noise, like a diffusion model
+    // local AI: a picture comes out of the noise, like a diffusion model
     diffuse(cv) {
-      let lum = null, cw = 0, ch = 0;
+      let lum = null;
+      const S = 64;
       const im = new Image();
       im.onload = () => {
         const c = document.createElement('canvas');
-        cw = c.width = 80; ch = c.height = 80;
+        c.width = c.height = S;
         const g = c.getContext('2d');
-        const s = Math.max(cw / im.width, ch / im.height);
-        g.drawImage(im, (cw - im.width * s) / 2, (ch - im.height * s) / 2 - ch * 0.08, im.width * s, im.height * s);
-        const d = g.getImageData(0, 0, cw, ch).data;
-        lum = new Float32Array(cw * ch);
+        const s = Math.max(S / im.width, S / im.height);
+        g.drawImage(im, (S - im.width * s) / 2, (S - im.height * s) / 2 - S * 0.08, im.width * s, im.height * s);
+        const d = g.getImageData(0, 0, S, S).data;
+        lum = new Float32Array(S * S);
         for (let i = 0; i < lum.length; i++) lum[i] = d[i * 4] / 255;
       };
       im.src = '/v2/img/meg-800.webp';
@@ -316,32 +351,28 @@
         const cyc = (tm % 9000) / 9000;
         const noise = Math.max(0, 1 - cyc * 1.6) ** 1.5;      // 1 = pure noise, 0 = done
         const f = Math.floor(tm / 90);
-        const w = cv.clientWidth, h = cv.clientHeight;
-        asciiDraw(cv, cellFor(), (x, y, n) => {
-          const v0 = lum[Math.min(ch - 1, Math.floor((y / h) * ch)) * cw + Math.min(cw - 1, Math.floor((x / w) * cw))];
-          const v = v0 * (1 - noise) + rnd(n + f * 131) * noise;
-          if (v < 0.08) return null;
-          const c = ramp([[0, [...hex('#1a2f8a'), 0.6]], [0.6, [...hex('#7d9dff'), 0.85]], [1, [...hex('#eef4ff'), 1]]], v);
-          return [c[0], c[1], c[2], c[3], pick(v)];
-        });
+        blockDraw(cv, S, S, (c, r, n) => {
+          const v = Math.max(0, Math.min(1, lum[n] * (1 - noise) + rnd(n + f * 131) * noise));
+          const col = ramp([[0, [8, 12, 30, 1]], [0.6, [...hex('#7d9dff'), 1]], [1, [...hex('#eef4ff'), 1]]], v);
+          return [col[0], col[1], col[2], 1];
+        }, false);
       };
     },
-    // analog FPV video with no signal
+    // analog FPV video with no signal: grey snow and a rolling band
     static(cv) {
       return (tm) => {
-        const h = cv.clientHeight, band = ((tm * 0.12) % (h * 1.4)) - h * 0.2;
-        const f = Math.floor(tm / 140);
-        asciiDraw(cv, cellFor(), (x, y, n) => {
-          const b = Math.exp(-(((y - band) / 30) ** 2));
-          const v = rnd(n * 1.37 + f * 0.731) * 0.62 + b * 0.4;
-          if (v < 0.5) return null;
-          return [190, 205, 210, 0.06 + (v - 0.5) * 0.6, v > 0.72 ? ':' : '.'];
-        });
+        const cols = 120, rows = 75, band = ((tm * 0.03) % (rows * 1.4)) - rows * 0.2;
+        const f = Math.floor(tm / 70);
+        blockDraw(cv, cols, rows, (c, r, n) => {
+          const b = Math.exp(-(((r - band) / 6) ** 2));
+          const v = rnd(n * 1.37 + f * 0.731) * 0.7 + b * 0.3;
+          return [200 * v, 210 * v, 215 * v, 0.12 + v * 0.2];
+        }, false);
       };
     },
   };
 
-  // the 3D scan of my head, as characters
+  // the 3D scan of my head: a shaded depth render of the point cloud
   function faceAnim(cv) {
     let pts = null, yaw = Math.PI, pitch = -0.08, drag = null, auto = true, swing = 0;
     fetch('/v2/data/face.bin').then((r) => r.arrayBuffer()).then((b) => { pts = new Int16Array(b); });
@@ -357,57 +388,43 @@
       // the scan looks down -z: swing around the front, slowly
       if (auto && !reduce) { swing += Math.min(50, tm - last) * 0.0006; yaw += (Math.PI + 0.75 * Math.sin(swing) - yaw) * 0.08; }
       last = tm;
-      const cell = cellFor();
+      // the scan as it is: a cloud of points, brighter the closer they are
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       const w = cv.clientWidth, h = cv.clientHeight;
-      const cols = Math.ceil(w / cell.w), rows = Math.ceil(h / cell.h);
-      const zb = new Float32Array(cols * rows).fill(-9);
+      if (!w || !h) return;
+      const W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const g = cv.getContext('2d');
+      const img = g.createImageData(W, H), d = img.data;
+      const zb = new Float32Array(W * H).fill(-9);
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const sc = Math.min(cols, rows * (cell.h / cell.w)) * 0.5 * 0.92;
+      const sc = Math.min(W, H) * 0.5 * 0.86;
       const n = pts.length / 6, q = 1 / 32767;
+      const dot = Math.max(2, Math.round(Math.min(W, H) / 300));
       for (let i = 0; i < n; i++) {
         const o = i * 6;
         const x = pts[o] * q, y = pts[o + 1] * q, z = pts[o + 2] * q;
-        if (y < -0.9) continue;            // skip the flat cut under the neck
+        if (y < -0.88) continue;
         const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
         const y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-        const c = Math.floor(cols / 2 + x1 * sc), r = Math.floor(rows / 2 - y1 * sc * (cell.w / cell.h));
-        if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
-        // each point covers a 2x2 block, so the sparse scan has no holes
-        for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) {
-          const k = Math.min(rows - 1, r + dr) * cols + Math.min(cols - 1, c + dc);
-          if (z2 > zb[k]) zb[k] = z2;
+        const t = Math.max(0, Math.min(1, (z2 + 0.95) / 1.85));
+        const l = t * t;
+        const col = l < 0.45 ? mix(FD, FM, l / 0.45) : mix(FM, FH, (l - 0.45) / 0.55);
+        const px = Math.floor(W / 2 + x1 * sc), py = Math.floor(H / 2 - y1 * sc);
+        for (let dy = 0; dy < dot; dy++) for (let dx = 0; dx < dot; dx++) {
+          const X = px + dx, Y = py + dy;
+          if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+          const k = Y * W + X;
+          if (z2 <= zb[k]) continue;
+          zb[k] = z2;
+          d[k * 4] = col[0]; d[k * 4 + 1] = col[1]; d[k * 4 + 2] = col[2]; d[k * 4 + 3] = 90 + 165 * t;
         }
       }
-      // soften the depth map a little before shading it
-      const sm = new Float32Array(zb.length).fill(-9);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const k = r * cols + c;
-        if (zb[k] === -9) continue;
-        let sum = 0, m = 0;
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          const rr = r + dr, cc = c + dc;
-          if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue;
-          const v = zb[rr * cols + cc];
-          if (v !== -9) { sum += v; m++; }
-        }
-        sm[k] = sum / m;
-      }
-      zb.set(sm);
-      // shade from the depth map itself: the scan's own normals are too noisy
-      const at = (c, r) => (c < 0 || r < 0 || c >= cols || r >= rows ? -9 : zb[r * cols + c]);
-      asciiDraw(cv, cell, (px, py) => {
-        const c = Math.floor(px / cell.w), r = Math.floor(py / cell.h), z = at(c, r);
-        if (z === -9) return null;
-        const zl = at(c - 1, r), zr = at(c + 1, r), zu = at(c, r - 1), zd = at(c, r + 1);
-        const gx = (zr === -9 ? z : zr) - (zl === -9 ? z : zl), gy = (zd === -9 ? z : zd) - (zu === -9 ? z : zu);
-        const edge = zl === -9 || zr === -9 || zu === -9 || zd === -9;
-        const lit = Math.max(0, Math.min(1, 0.5 + z * 0.2 - gx * 7 - gy * 5));
-        const v = edge ? 0.25 : 0.1 + lit * 0.9;
-        const col = ramp([[0, [...hex('#1a2f8a'), 0.7]], [0.5, [...hex('#4f7cff'), 0.9]], [1, [...hex('#eef4ff'), 1]]], v);
-        return [col[0], col[1], col[2], col[3], FACE[Math.max(0, Math.min(FACE.length - 1, Math.round(v * (FACE.length - 1))))]];
-      });
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.putImageData(img, 0, 0);
     };
   }
+  const FD = hex('#1a2c7a'), FM = hex('#3d66f0'), FH = hex('#f2f5ff');
 
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
     for (const e of es) { const a = anims.get(e.target); if (a) a.on = e.isIntersecting; }
@@ -548,7 +565,7 @@
     $, esc, reduce, fine, onLang,
     t: (no, en) => t(no, en), lang: () => lang,
     // ASCII engine: asciiDraw(canvas, cellFor(), (x, y, n) => [r, g, b, a, char])
-    asciiDraw, cellFor, pick, ramp, hex, rnd, RAMP, FACE,
+    asciiDraw, cellFor, pick, ramp, hex, rnd, RAMP, blockDraw, prep,
     addAnim, removeAnim,
   };
 
