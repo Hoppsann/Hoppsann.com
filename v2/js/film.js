@@ -3,7 +3,7 @@
 //
 // A ribbon of 35mm film (sprocket holes, edge print, the photos
 // as frames) follows a spline down the page. It unrolls as you
-// scroll, twists a full turn every time it crosses the page, and a
+// scroll, rolls over a little each time it crosses the page, and a
 // small twist wave runs along it while you scroll.
 //
 // One world unit = one CSS pixel at z = 0, so the spline is built
@@ -160,9 +160,11 @@ function controlPoints(W) {
 // ---------- build ribbon ----------
 function build() {
   const W = innerWidth, H = innerHeight;
-  renderer.setSize(W, H, false);
-  camera.aspect = W / H;
-  camera.updateProjectionMatrix();
+  lastW = W;
+  CH = Math.round(H * 2);
+  canvas.style.height = CH + 'px';
+  renderer.setSize(W, CH, false);
+  place(scrollY, H, W);
 
   width = W < 900 ? 58 : 118;
   const curve = new THREE.CatmullRomCurve3(controlPoints(W), false, 'centripetal');
@@ -176,7 +178,7 @@ function build() {
   const Z = new THREE.Vector3(0, 0, 1);
   const T = new THREE.Vector3(), S = new THREE.Vector3(), N = new THREE.Vector3();
 
-  // find where the strip runs sideways, and give each of those runs one full twist
+  // find where the strip runs sideways, and let each of those runs roll over a little and back
   const sideways = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(count - 1, i + 1)];
@@ -192,7 +194,7 @@ function build() {
       const dir = turns % 2 ? -1 : 1;
       for (let k = i; k < j; k++) {
         const u = (k - i) / Math.max(1, j - 1 - i);
-        twist[k] = dir * Math.PI * 2 * (u * u * (3 - 2 * u));
+        twist[k] = dir * 0.8 * Math.sin(Math.PI * u);
       }
       turns++;
       i = j;
@@ -233,6 +235,7 @@ function build() {
   if (geo) geo.dispose();
   geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(count * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
 
@@ -248,17 +251,31 @@ function build() {
     mesh.geometry = geo;
     shadow.geometry = geo;
   }
-  writeVerts(-Infinity, Infinity, reduce ? 0 : scrollY * 0.0035);
+  writeVerts(-Infinity, Infinity, reduce ? 0 : scrollY * 0.002);
   lastScroll = -1;
   dirty = true;
 }
 
-// ---------- per frame: twist wave, unroll, camera ----------
+// ---------- per frame ----------
+// The canvas sits in the page (position:absolute), two screens tall, so
+// the browser scrolls it together with everything else and it never lags
+// behind. It is only moved and redrawn for a new stretch when you scroll
+// near its edge. The camera eye still follows the viewport, so the
+// perspective is the same as if the canvas were fixed.
+let T = 0, CH = 0;
+
+function place(sy, H, W) {
+  const doc = document.documentElement.scrollHeight;
+  T = Math.max(0, Math.min(sy - (CH - H) / 2, doc - CH));
+  canvas.style.transform = `translate3d(0,${T}px,0)`;
+}
+
 function update() {
-  const H = innerHeight;
+  const W = innerWidth, H = innerHeight;
   const sy = scrollY;
+  if (sy < T + H * 0.2 || sy + H > T + CH - H * 0.2) place(sy, H, W);
   const count = ys.length;
-  const phase = reduce ? 0 : sy * 0.0035;
+  const phase = reduce ? 0 : sy * 0.002;
 
   // how much is unrolled: up to a bit below the bottom of the screen
   let shown = count;
@@ -268,34 +285,45 @@ function update() {
     while (lo < hi) { const mid = (lo + hi) >> 1; if (ys[mid] < limit) lo = mid + 1; else hi = mid; }
     shown = lo;
   }
-  writeVerts(sy - H, sy + H * 2, phase);
-  geo.computeVertexNormals();
+  writeVerts(T - 200, T + CH + 200, phase);
   geo.setDrawRange(0, Math.max(0, shown - 1) * 6);
 
-  const D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  camera.position.set(0, -(sy + H / 2), D);
-  camera.lookAt(0, -(sy + H / 2), 0);
+  // off-axis projection: eye in front of the viewport, frustum covering the canvas
+  const near = 10, D = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15));
+  const ey = -(sy + H / 2);
+  camera.position.set(0, ey, D);
+  camera.rotation.set(0, 0, 0);
+  camera.updateMatrixWorld();
+  const k = near / D;
+  camera.projectionMatrix.makePerspective((-W / 2) * k, (W / 2) * k, (-T - ey) * k, (-T - CH - ey) * k, near, 30000);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
-// place the two edge vertices of each sample between page y `top` and `bottom`
+// place the two edge vertices (and their normal) of each sample between page y `top` and `bottom`
 function writeVerts(top, bottom, phase) {
   const count = ys.length;
   const pos = geo.attributes.position.array;
+  const nor = geo.attributes.normal.array;
   const half = width / 2;
   for (let k = 0; k < count; k++) {
     const o = k * 11;
     const py = -base[o + 1];
     if (py < top || py > bottom) continue;
-    const th = base[o + 9] + 0.42 * Math.sin(base[o + 10] * 0.0042 - phase);
+    const th = base[o + 9] + 0.12 * Math.sin(base[o + 10] * 0.003 - phase);
     const c = Math.cos(th), s = Math.sin(th);
     const sx = base[o + 3] * c + base[o + 6] * s;
     const syv = base[o + 4] * c + base[o + 7] * s;
     const sz = base[o + 5] * c + base[o + 8] * s;
+    const nx = base[o + 6] * c - base[o + 3] * s;
+    const ny = base[o + 7] * c - base[o + 4] * s;
+    const nz = base[o + 8] * c - base[o + 5] * s;
     const v = k * 6;
     pos[v] = base[o] + sx * half; pos[v + 1] = base[o + 1] + syv * half; pos[v + 2] = base[o + 2] + sz * half;
     pos[v + 3] = base[o] - sx * half; pos[v + 4] = base[o + 1] - syv * half; pos[v + 5] = base[o + 2] - sz * half;
+    nor[v] = nor[v + 3] = nx; nor[v + 1] = nor[v + 4] = ny; nor[v + 2] = nor[v + 5] = nz;
   }
   geo.attributes.position.needsUpdate = true;
+  geo.attributes.normal.needsUpdate = true;
 }
 
 function frame() {
@@ -305,9 +333,9 @@ function frame() {
   if (dirty) { renderer.render(scene, camera); dirty = false; }
 }
 
-let pending = 0;
+let pending = 0, lastW = 0;
 const schedule = () => { clearTimeout(pending); pending = setTimeout(build, 120); };
 new ResizeObserver(schedule).observe(document.body);
-addEventListener('resize', schedule);
+addEventListener('resize', () => { if (innerWidth !== lastW) schedule(); });
 build();
 frame();
