@@ -128,30 +128,30 @@ h1,h2,h3,h4{margin:0;font-weight:500;letter-spacing:-.03em;line-height:.98}
 .ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 svg.defs{position:absolute;width:0;height:0}
 
-/* ---------- hero: dark warm panel, portrait on the right ---------- */
-.hero{min-height:calc(100svh - 20px);overflow:hidden;background:radial-gradient(60% 70% at 78% 100%,#4a1808,transparent 70%),radial-gradient(40% 50% at 0 0,#2a0f0a,transparent 70%),#120a09;color:#f6ece4;display:grid;grid-template-rows:1fr auto;padding:96px 0 0}
-.me{position:absolute;margin:0;right:0;top:0;bottom:0;width:58%;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34%);mask-image:linear-gradient(to right,transparent 0,#000 34%)}
-.me img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;display:block;filter:url(#warm) contrast(1.04)}
+/* ---------- hero: dark panel, B&W portrait on a horizon of characters ---------- */
+.hero{min-height:calc(100svh - 20px);overflow:hidden;background:radial-gradient(50% 60% at 0 0,#16202e,transparent 70%),#0b0d12;color:var(--white);display:grid;grid-template-rows:1fr auto;padding:96px 0 0}
+.me{position:absolute;margin:0;right:0;top:0;bottom:0;width:58%;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 34%),linear-gradient(to bottom,#000 58%,transparent 92%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 34%),linear-gradient(to bottom,#000 58%,transparent 92%);mask-composite:intersect}
+.me img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;display:block;filter:grayscale(1) contrast(1.1) brightness(.92)}
 .hero .row{position:relative;z-index:2;max-width:1320px;width:100%;margin:0 auto;padding:0 40px}
 .hin{grid-row:1;align-self:center;width:100%;padding:0 44px}
 .who{color:#ffb27a;margin:0 0 14px}
-.hero h1{font-size:clamp(76px,13.2vw,214px);letter-spacing:-.06em;font-weight:600;line-height:.8;margin-left:-.05em}
-.hin .intro{max-width:30ch;font-size:clamp(19px,1.6vw,23px);line-height:1.4;color:#ead8cc;margin:30px 0 0}
+.hero h1{font-size:clamp(76px,13.2vw,214px);letter-spacing:-.06em;font-weight:600;line-height:.8;margin-left:-.05em;text-shadow:0 2px 40px rgb(11 13 18/.5)}
+.hin .intro{max-width:30ch;font-size:clamp(19px,1.6vw,23px);line-height:1.4;color:#dfe3ea;text-shadow:0 1px 14px rgb(11 13 18/.9);margin:30px 0 0}
 .reach{display:flex;gap:26px;flex-wrap:wrap;margin:28px 0 0;font-size:17px}
 .reach .btn.o{text-decoration:none}
 /* the four parts, as a row along the bottom of the panel */
-.hjump{grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgb(255 226 205/.14);margin-top:44px}
-.hjump a{display:grid;gap:3px;padding:20px 24px 24px;text-decoration:none;border-left:1px solid rgb(255 226 205/.14);transition:background .15s}
+.hjump{grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgb(244 243 239/.16);margin-top:44px;background:rgb(8 10 15/.72)}
+.hjump a{display:grid;gap:3px;padding:20px 24px 24px;text-decoration:none;border-left:1px solid rgb(244 243 239/.16);transition:background .15s}
 .hjump a:first-child{border-left:0;padding-left:44px}
 .hjump b{font-size:21px;font-weight:600;letter-spacing:-.02em}
-.hjump span{font-family:var(--mono);font-size:12px;color:#c9ab9b}
+.hjump span{font-family:var(--mono);font-size:12px;color:#a9b2c0}
 .hjump a:hover{background:rgb(255 90 31/.14)}
 .hjump a:hover b{color:var(--o)}
 /* sub pages reuse the hero as a shorter header */
 .phead{min-height:62svh;grid-template-rows:auto 1fr;padding:110px 0 56px}
 .phead .say{align-self:end}
 .phead h1{font-size:clamp(80px,14vw,220px);letter-spacing:-.06em;font-weight:600;line-height:.82;margin-bottom:22px}
-.phead .say p{max-width:40ch;font-size:clamp(18px,1.6vw,22px);color:#ead8cc;margin:0}
+.phead .say p{max-width:40ch;font-size:clamp(18px,1.6vw,22px);color:#dfe3ea;margin:0}
 .phead .jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 
 /* ---------- sections ---------- */
@@ -293,8 +293,8 @@ dialog .x{position:fixed;top:16px;right:16px}
   .hin .intro{font-size:17px;margin-top:16px}
   .reach{margin-top:18px}
   .hjump{grid-row:3;grid-template-columns:1fr 1fr;margin-top:26px}
-  .hjump a,.hjump a:first-child{padding:13px 20px 15px;border-left:0;border-top:1px solid rgb(255 226 205/.14)}
-  .hjump a:nth-child(even){border-left:1px solid rgb(255 226 205/.14)}
+  .hjump a,.hjump a:first-child{padding:13px 20px 15px;border-left:0;border-top:1px solid rgb(244 243 239/.16)}
+  .hjump a:nth-child(even){border-left:1px solid rgb(244 243 239/.16)}
   .hjump a:nth-child(-n+2){border-top:0}
   .hjump b{font-size:17px}.hjump span{font-size:11px}
   .phead{padding-top:96px;padding-bottom:36px;min-height:0}

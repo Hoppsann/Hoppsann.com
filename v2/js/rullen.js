@@ -93,22 +93,32 @@
     }
   }
 
-  // hero: a warm glow behind the portrait (front page) or in the corner (sub pages)
-  const WARM = [[0, [...hex('#ffe2c4'), 0.75]], [0.22, [...hex('#ffb07a'), 0.6]], [0.45, [...hex('#ff5a1f'), 0.45]], [0.7, [...hex('#a3260c'), 0.28]], [0.9, [70, 14, 6, 0.1]], [1, [0, 0, 0, 0]]];
+  // hero: a horizon drawn in characters, rising behind the bottom of the portrait.
+  // Sub pages get the same horizon low in the corner.
+  const HORIZON = [[0, [11, 40, 110, 0.15]], [0.36, [11, 79, 174, 0.55]], [0.54, [...hex('#46c2d6'), 0.85]], [0.64, [...hex('#fff4e6'), 1]], [0.69, [...hex('#ffb07a'), 1]], [0.75, [...hex('#ff6b2c'), 0.95]], [0.83, [...hex('#e2361f'), 0.7]], [0.93, [120, 20, 10, 0]], [1, [0, 0, 0, 0]]];
   const hero = $('hero'), heroCv = $('heroAscii'), hasMe = !!hero?.querySelector('.me');
   let mx = 0, my = 0;
   const heroField = () => {
     const w = heroCv.clientWidth, h = heroCv.clientHeight, phone = innerWidth < 900;
-    const cx = (hasMe ? (phone ? 0.5 : 0.7) : 0.86) * w + mx;
-    const cy = (hasMe ? (phone ? 0.2 : 0.86) : 1.05) * h + my;
-    const rx = (hasMe ? (phone ? 0.8 : 0.46) : 0.5) * w, ry = (hasMe ? (phone ? 0.28 : 0.7) : 0.95) * h;
+    let cx, cy, rx, ry;
+    if (hasMe && phone) { cx = 0.55 * w; cy = 1.0 * h; rx = 1.05 * w; ry = 0.9 * h; }
+    else if (hasMe) { cx = 0.66 * w; cy = 1.25 * h; rx = 0.75 * w; ry = 0.85 * h; }
+    else { cx = 0.8 * w; cy = 1.45 * h; rx = 0.55 * w; ry = 1.1 * h; }
+    cx += mx; cy += my;
+    const a = (-4 * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    // phone: a flatter horizon under the face, so the portrait stays clean
+    const flat = hasMe && phone;
     return (x, y, n) => {
-      const u = (x - cx) / rx, v = (y - cy) / ry;
-      const r = Math.sqrt(u * u + v * v);
-      if (r > 1) return null;
-      const c = ramp(WARM, r);
-      const ch = r > 0.58 && r < 0.61 ? CODE[n % CODE.length] : pick((1 - r) * 0.85 + rnd(n) * 0.14);
-      return [c[0], c[1], c[2], c[3], ch];
+      const dx = x - cx, dy = y - cy;
+      const u = (dx * ca - dy * sa) / rx, v = (dx * sa + dy * ca) / ry;
+      const q = (x - 0.5 * w - mx) / w;
+      const r = flat ? Math.max(0, 0.93 - ((y - 0.31 * h - my) / (0.4 * h)) * 0.93 + 0.3 * q * q) : Math.sqrt(u * u + v * v);
+      if (r > 0.93) return null;
+      const c = ramp(HORIZON, r);
+      const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
+      const ch = r > 0.632 && r < 0.646 ? CODE[n % CODE.length] : pick(Math.abs(lum + rnd(n) * 0.12));
+      const k = r < 0.6 ? (flat ? 0.25 + r : 0.45 + r * 0.9) : 1;   // calmer inside the planet, so text on it stays readable
+      return [c[0], c[1], c[2], Math.min(1, c[3] + 0.1) * Math.min(1, k), ch];
     };
   };
   let heroQueued = false;
