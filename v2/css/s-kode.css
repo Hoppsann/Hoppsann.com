@@ -5,10 +5,15 @@
 .shot{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:#0b0f14;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 30px 40px -26px rgb(0 0 0/.9)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .cc:hover .shot img{transform:scale(1.04)}
-.shot.phone{background:radial-gradient(80% 90% at 30% 40%,#1b2633,#0b0f14)}
-.shot.phone b{position:absolute;left:18px;bottom:14px;font-size:clamp(40px,4.4vw,64px);letter-spacing:-.04em;color:var(--white);line-height:1}
-.shot.phone img{position:absolute;right:8%;top:10%;width:38%;height:auto;border-radius:12px;transform:rotate(6deg);box-shadow:0 20px 30px rgb(0 0 0/.6)}
-.cc:hover .shot.phone img{transform:rotate(2deg) translateY(-6px)}
+/* Neste: the phone on a dark map surface (front page and /v2/kode/) */
+.shot.phone,.shot.map{background:
+  radial-gradient(55% 60% at 70% 45%,rgb(47 92 255/.28),transparent 70%),
+  repeating-linear-gradient(0deg,rgb(255 255 255/.035) 0 1px,transparent 1px 44px),
+  repeating-linear-gradient(90deg,rgb(255 255 255/.035) 0 1px,transparent 1px 44px),
+  #0b0f14}
+.shot.phone img,.shot.map img{position:absolute;left:50%;top:9%;width:auto;height:auto;max-width:none;border-radius:16px;box-shadow:0 0 0 1px rgb(255 255 255/.14),0 30px 40px -10px rgb(0 0 0/.7);transform:translateX(-50%) rotate(3deg)}
+.shot.phone img{width:34%;left:62%}
+.feat:hover .shot.phone img{transform:translateX(-50%) rotate(0) translateY(-6px)}
 .cc .cap{display:grid;gap:4px;margin-top:14px}
 .cc .cap b{font-size:22px;letter-spacing:-.015em;line-height:1.15;margin-top:4px}
 .cc .cap>span:not(.m){color:#bdb8ae;font-size:15.5px;line-height:1.45}
@@ -22,3 +27,60 @@
   .three .cc .shot{aspect-ratio:16/10}
   .shot.phone b{font-size:40px;left:16px;bottom:12px}
 }
+
+/* ---------- front page: one main project, two beside it ---------- */
+.kgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:var(--s6) var(--gutter);max-width:var(--wrap);margin-left:auto;margin-right:auto;width:100%}
+@media(min-width:1500px){.kgrid{max-width:1320px}}
+.kc{position:relative;display:flex;flex-direction:column}
+.kc.main{grid-column:1/8;grid-row:1/3}
+.kc:not(.main){grid-column:8/13}
+.kc .shot{border-radius:var(--r);box-shadow:0 0 0 1px rgb(255 255 255/.12),var(--shadow)}
+.kc .shot img{position:absolute;inset:0}
+.kc .shot img.alt{opacity:0;transition:opacity .3s,transform .6s cubic-bezier(.2,.8,.2,1)}
+/* the main card's picture grows to fill, so all three end on the same line */
+.kc.main .shot{flex:1;aspect-ratio:auto;min-height:420px}
+.kc.main .shot img{inset:auto;left:56%;top:11%;width:52%;max-width:380px}
+.shot.map .url{position:absolute;left:20px;top:18px;display:flex;align-items:center;gap:8px;color:rgb(244 243 239/.62);z-index:1}
+.shot.map .url i{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.kc .cap{display:grid;gap:var(--s1);margin-top:var(--s3)}
+.kc h3{font-size:var(--t-h3);font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.kc h3 a{text-decoration:none;transition:color .15s}
+/* the title link covers the whole card; "Prøv/Mer" sit above it */
+.kc .hit::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r)}
+.kc .hit:focus-visible{outline:none}
+.kc .hit:focus-visible::after{outline:2px solid var(--o);outline-offset:6px}
+.kc .cap p{margin:0;color:#bdb8ae;font-size:15.5px;line-height:1.45;max-width:46ch}
+.kc .meta{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);margin-top:var(--s1)}
+.kc .meta .m{color:var(--amber)}
+.kc .go{display:flex;gap:var(--s2);position:relative;z-index:2}
+.kc .go a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 12px 5px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(244 243 239/.3);transition:background .15s,color .15s,box-shadow .15s}
+.kc .go a:hover{background:var(--white);color:var(--ink);box-shadow:inset 0 0 0 1px var(--white)}
+.kc .go a:first-child{background:var(--o);box-shadow:none;color:#fff}
+.kc .go a:first-child:hover{background:var(--white);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){
+  .kc:hover h3 a{color:var(--o)}
+  .kc:hover .shot img{transform:scale(1.03)}
+  .kc:hover .shot img.alt{opacity:1}
+  .kc.main .shot img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .kc.main:hover .shot img{transform:translateX(-50%) rotate(0) translateY(-8px)}
+}
+
+@media(max-width:900px){
+  .kgrid{grid-template-columns:1fr;gap:var(--s6)}
+  .kc.main,.kc:not(.main){grid-column:auto;grid-row:auto}
+  .kc.main .shot{flex:none;aspect-ratio:16/10;min-height:0}
+  .kc.main .shot img{left:64%;top:14%;width:46%}
+  .shot.map .url{left:14px;top:12px;font-size:11px}
+  /* the two games as compact rows: small picture left, text right */
+  .kc:not(.main){display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--s3);align-items:start}
+  .kc:not(.main) .cap{margin-top:0}
+  .kc .meta{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+  .kc .cap p{font-size:14.5px}
+  .kc:not(.main) .cap p{font-size:14px;line-height:1.4}
+  .kc .go a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px}
+  .kc h3{font-size:19px}
+}
+
+/* /v2/kode/: the same year · stack line as the front page */
+.feat h3{margin-bottom:6px}
+.feat p.yr{color:var(--amber);font-size:12.5px;margin:0 0 16px}
