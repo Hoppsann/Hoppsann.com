@@ -39,7 +39,7 @@
       const long = i % 5 === 0;
       const r1 = 46, r2 = long ? 38 : 42;
       svg += `<line x1="${50 + Math.sin(a) * r1}" y1="${50 - Math.cos(a) * r1}" x2="${50 + Math.sin(a) * r2}" y2="${50 - Math.cos(a) * r2}" stroke="#2b2a27" stroke-width="${long ? 1.6 : 0.8}"/>`;
-      if (long) svg += `<text x="${50 + Math.sin(a) * 31}" y="${50 - Math.cos(a) * 31 + 3}" font-size="8" text-anchor="middle" font-family="Archivo, sans-serif" fill="${i === 0 ? '#e2361f' : '#2b2a27'}">${i}</text>`;
+      if (long) svg += `<text x="${50 + Math.sin(a) * 31}" y="${50 - Math.cos(a) * 31 + 3}" font-size="8" text-anchor="middle" font-family="Familjen Grotesk, sans-serif" fill="${i === 0 ? '#e2361f' : '#2b2a27'}">${i}</text>`;
     }
     $('ticks').innerHTML = svg;
     const turn = () => {
