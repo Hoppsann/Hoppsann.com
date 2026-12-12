@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- hoppsann.com/?new shows the new site (v2). Vercel rewrites it; this is the fallback. -->
+    <script>if(new URLSearchParams(location.search).has('new'))location.replace('/v2/'+location.hash)</script>
     <title>Heisann og Hoppsann!</title>
     <meta name="description" content="Hoppsann — photography, 3D and code by Even Bjerke Pettersen.">
     <meta name="theme-color" content="#000000">

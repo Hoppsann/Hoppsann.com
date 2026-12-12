@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoppsann – foto, film, 3D og kode</title>
+<meta name="description" content="Hoppsann er Even Bjerke Pettersen. Frontend, foto, film, 3D og kode. Porteføljen er en filmrull.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="preload" href="/v2/fonts/SchibstedGrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/v2/css/rullen.css">
+</head>
+<body>
+<a class="skip" href="#innhold" data-en="Skip to contents">Hopp til innhold</a>
+
+<header class="top">
+ <a class="logo hop" href="#" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></a>
+ <span class="m" id="cnt" aria-hidden="true">00A</span>
+ <nav class="m" aria-label="Snarveier">
+  <a href="#neste" data-en="Projects">Prosjekter</a><a href="#foto" data-en="Photos">Foto</a><a href="#om" data-en="About">Om</a><a class="k" href="#kontakt" data-en="Contact">Kontakt</a>
+ </nav>
+ <div class="lang" role="group" aria-label="Språk / Language"><button type="button" data-l="no" aria-pressed="true">NO</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+</header>
+
+<section class="hero" id="hero">
+ <div class="glow"></div><div class="dots"></div><div class="grain"></div>
+ <div class="wrap"><h1 class="hop" aria-label="Hoppsann"><span>H</span><span>o</span><span>p</span><span>p</span><span>s</span><span>a</span><span>n</span><span>n</span></h1></div>
+ <div class="wrap say"><p data-en="I make things.<br>With light.">Lager ting.<br>Med lys.</p></div>
+ <div class="wrap foot m"><div data-en="Roll 01 · Even Bjerke Pettersen">Rull 01 · Even Bjerke Pettersen</div><div data-en="Frontend and visual work.<br>Photo, film, 3D and code.">Frontend og visuelt arbeid.<br>Foto, film, 3D og kode.</div></div>
+</section>
+
+<section class="wrap index" id="innhold">
+ <div><h2 data-en="On this roll">På denne rullen</h2><p class="lead" data-en="The developed frames are finished. The rest are still in the developer.">De fremkalte bildene er ferdige. Resten ligger fortsatt i badet.</p></div>
+ <div class="rows">
+  <a href="#neste"><span class="m">01A</span><span class="nm">Neste<small data-en="Trip planner with live buses, JavaScript">Reiseplanlegger med live-busser, JavaScript</small></span><span class="st m"><i></i><span data-en="Developed">Fremkalt</span></span></a>
+  <a href="#ir"><span class="m">02A</span><span class="nm" data-en="The Opera in infrared<small>Architecture, black and white IR</small>">Operaen i infrarødt<small>Arkitektur, svart-hvitt IR</small></span><span class="st m"><i></i><span data-en="Developed">Fremkalt</span></span></a>
+  <a href="#farge"><span class="m">03A</span><span class="nm" data-en="Infrared in colour<small>Pink forests, teal skies</small>">Infrarødt i farger<small>Rosa skog, turkis himmel</small></span><span class="st m"><i></i><span data-en="Developed">Fremkalt</span></span></a>
+  <a href="#kode"><span class="m">04A</span><span class="nm" data-en="More code<small>Everything on GitHub</small>">Mer kode<small>Alt som ligger på GitHub</small></span><span class="st m"><i></i><span data-en="Developed">Fremkalt</span></span></a>
+  <a href="#bad"><span class="m">05A</span><span class="nm" data-en="In the developer<small>Splats, Blender physics, local AI, the Beetle</small>">I fremkallerbadet<small>Splats, Blender-fysikk, lokal AI, Boblen</small></span><span class="st m"><i class="w"></i><span data-en="Not finished">Ikke ferdig</span></span></a>
+  <a href="#foto"><span class="m">06A</span><span class="nm" data-en="Contact sheet<small>All the photos</small>">Kontaktark<small>Alle bildene</small></span><span class="st m"><i></i><span data-en="Developed">Fremkalt</span></span></a>
+ </div>
+</section>
+
+<main class="reel wrap" id="reel">
+ <svg id="film" aria-hidden="true">
+  <defs><mask id="mk" maskUnits="userSpaceOnUse"><path id="mp" fill="none" stroke="#fff"/></mask></defs>
+  <g mask="url(#mk)">
+   <path id="f0" fill="none" stroke="#5a2a12"/>
+   <path id="f1" fill="none" stroke="#0b0d10"/>
+   <path id="f2" fill="none" stroke="#4a210e"/>
+   <text fill="#ffb27a" font-family="Geist Mono, monospace" dy="4"><textPath id="tp" href="#f0"></textPath></text>
+  </g>
+  <circle id="lamp" r="7" fill="#ff6b2c"/>
+ </svg>
+
+ <section class="stop L" id="neste" data-n="01A"><div class="leak a"></div>
+  <div class="fr m"><span>01A</span><span data-en="Developed · live">Fremkalt · i drift</span></div>
+  <h2>Neste</h2>
+  <div class="grid">
+   <figure class="frame"><div class="app" role="img" aria-label="Illustrasjon av avgangsliste"><div class="h"><span>JERNBANETORGET</span><span id="clock">--:--</span></div>
+    <div class="r"><b>5</b><span>Sognsvann</span><span class="blink" data-en="now">nå</span></div><div class="r"><b>31</b><span>Fornebu</span><span>3 min</span></div><div class="r"><b>12</b><span>Majorstuen</span><span>7 min</span></div><div class="r"><b>L2</b><span>Ski</span><span>11 min</span></div></div>
+    <figcaption class="lab m"><span>▸ 01A</span><span data-en="illustration">illustrasjon</span></figcaption></figure>
+   <div class="txt">
+    <dl><div><dt data-en="What">Hva</dt><dd data-en="Trip planner and live map of the buses around you">Reiseplanlegger og live-oversikt over bussene rundt deg</dd></div><div><dt data-en="Data">Data</dt><dd data-en="Entur's open API">Entur sitt åpne API</dd></div><div><dt data-en="Built with">Bygget med</dt><dd>HTML, CSS, JavaScript</dd></div><div><dt data-en="Address">Adresse</dt><dd>transport.hoppsann.com</dd></div></dl>
+    <p data-en="I wanted to see when the next bus leaves without waiting for a big app to load. So I made one.">Jeg ville se når neste buss går uten å vente på at en stor app skal laste. Så jeg lagde en selv.</p>
+    <div class="go"><a href="https://transport.hoppsann.com" target="_blank" rel="noopener" data-en="Open Neste ↗">Åpne Neste ↗</a></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="stop R" id="ir" data-n="02A"><div class="leak b"></div>
+  <div class="fr m"><span>02A</span><span data-en="Developed · infrared">Fremkalt · infrarødt</span></div>
+  <h2 data-en="The Opera in infrared">Operaen i infrarødt</h2>
+  <div class="grid">
+   <div>
+    <figure class="frame"><img src="/v2/img/opera-maake-1600.webp" srcset="/v2/img/opera-maake-800.webp 800w, /v2/img/opera-maake-1600.webp 1600w" sizes="(max-width:820px) 92vw, 640px" alt="Operahuset i Oslo med en måke, infrarødt svart-hvitt" width="1600" height="1200"><figcaption class="lab m"><span>▸ 02A</span><span data-en="Oslo Opera House">Operaen, Bjørvika</span></figcaption></figure>
+    <div class="mini" data-set="ir"></div>
+   </div>
+   <div class="txt">
+    <dl><div><dt data-en="Technique">Teknikk</dt><dd data-en="Infrared photography, black and white">Infrarød fotografi, svart-hvitt</dd></div><div><dt data-en="Places">Steder</dt><dd data-en="The Opera, Deichman and concrete around Oslo">Operaen, Deichman og betong rundt i Oslo</dd></div><div><dt data-en="Edit">Etterarbeid</dt><dd>Photoshop</dd></div></dl>
+    <p data-en="In infrared the sky goes black and white buildings start to glow. Places you know get a little strange.">I infrarødt blir himmelen svart og hvite bygg begynner å lyse. Steder du kjenner blir litt fremmede.</p>
+    <div class="go"><a href="#foto" data-en="See all photos">Se alle bildene</a></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="stop L" id="farge" data-n="03A"><div class="leak c"></div>
+  <div class="fr m"><span>03A</span><span data-en="Developed · colour infrared">Fremkalt · fargeinfrarødt</span></div>
+  <h2 data-en="Infrared in colour">Infrarødt i farger</h2>
+  <div class="grid">
+   <div>
+    <figure class="frame"><img src="/v2/img/rosa-skog-1600.webp" srcset="/v2/img/rosa-skog-800.webp 800w, /v2/img/rosa-skog-1600.webp 1600w" sizes="(max-width:820px) 92vw, 640px" alt="Rosa infrarød skog sett nedenfra mot turkis himmel" width="1200" height="1600"><figcaption class="lab m"><span>▸ 03A</span><span data-en="pink forest">rosa skog</span></figcaption></figure>
+    <div class="mini" data-set="farge"></div>
+   </div>
+   <div class="txt">
+    <dl><div><dt data-en="Technique">Teknikk</dt><dd data-en="Colour infrared, channel swap">Fargeinfrarødt, kanalbytte</dd></div><div><dt data-en="Subjects">Motiv</dt><dd data-en="Trees, heather, a wind turbine">Trær, lyng, en vindmølle</dd></div></dl>
+    <p data-en="Leaves reflect infrared light, so green turns pink and the sky turns teal. The same forest, in a light you can't see.">Blader reflekterer infrarødt lys, så grønt blir rosa og himmelen blir turkis. Den samme skogen, i et lys du ikke kan se.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="stop R" id="kode" data-n="04A"><div class="leak d"></div>
+  <div class="fr m"><span>04A</span><span data-en="Developed · GitHub">Fremkalt · GitHub</span></div>
+  <h2 data-en="More code">Mer kode</h2>
+  <div class="code" id="code"><a href="https://github.com/Hoppsann" target="_blank" rel="noopener"><b>github.com/Hoppsann</b><span class="ln">↗</span></a></div>
+ </section>
+
+ <section class="stop L" id="bad" data-n="05A"><div class="leak a"></div>
+  <div class="fr m"><span>05A</span><span data-en="Not finished">Ikke ferdig</span></div>
+  <h2 data-en="In the developer">I fremkallerbadet</h2>
+  <div class="tray">
+   <h3 data-en="Frames that haven't come through yet">Bilder som ikke har kommet fram ennå</h3>
+   <p data-en="Unfinished things, under red light. Hover to develop them.">Uferdige ting, under rødt lys. Hold over for å fremkalle dem.</p>
+   <div class="jobs">
+    <div class="job" tabindex="0"><div class="ph"><img src="/v2/img/deichman-800.webp" alt="" loading="lazy"></div><span class="m" style="color:var(--t)" data-en="3D scanning">3D-skanning</span><h4>Gaussian splatting</h4><p data-en="Scanning places and things and turning them into 3D scenes you can walk around in.">Skanner steder og ting og gjør dem om til 3D-scener man kan gå rundt i.</p></div>
+    <div class="job" tabindex="0"><div class="ph"><img src="/v2/img/betong-800.webp" alt="" loading="lazy"></div><span class="m" style="color:var(--o)">Blender</span><h4 data-en="Physics">Fysikk</h4><p data-en="Rigid bodies and water. The reason I started with 3D.">Rigid body og vannsimuleringer. Grunnen til at jeg begynte med 3D.</p></div>
+    <div class="job" tabindex="0"><div class="ph"><img src="/v2/img/furu-800.webp" alt="" loading="lazy"></div><span class="m" style="color:var(--p)" data-en="Local AI">Lokal AI</span><h4>ComfyUI og LM Studio</h4><p data-en="I test new models whenever I get the chance.">Tester nye modeller når jeg får sjansen.</p></div>
+    <div class="job" tabindex="0"><div class="ph"><img src="/v2/img/uthus-800.webp" alt="" loading="lazy"></div><span class="m" style="color:var(--amber)" data-en="Garage">Garasjen</span><h4 data-en="VW Beetle, around 1968">VW Boble, ca. 1968</h4><p data-en="I've worked on it a little. Not much yet.">Har skrudd litt på den. Ikke så mye ennå.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="stop R" id="foto" data-n="06A"><div class="leak c"></div>
+  <div class="fr m"><span>06A</span><span data-en="Contact sheet · hover the negatives">Kontaktark · hold over negativene</span></div>
+  <h2 data-en="Contact sheet">Kontaktark</h2>
+  <div class="sheet" id="sheet"></div>
+  <div class="more"><span class="m" id="shown"></span><button class="btn" id="moreBtn" type="button" data-en="Show more">Vis flere</button></div>
+ </section>
+
+ <section class="stop L" id="om" data-n="07A"><div class="leak b"></div>
+  <div class="fr m"><span>07A</span><span data-en="Self-portrait, sort of">Selvportrett, på en måte</span></div>
+  <h2 data-en="About me">Om meg</h2>
+  <p class="about" data-en="I'm Even. I do a bit of everything: photo, film, video editing, Photoshop, Blender and code. I like coming up with ideas, but most of all I like making things. I also have a sim rig and a Beetle from around 1968.">Jeg heter Even. Jeg driver med litt av alt: foto, film, videoredigering, Photoshop, Blender og kode. Jeg liker å finne på nye ideer, men aller mest liker jeg å lage ting. Jeg har også en bilsimulator og en Boble fra rundt 1968.</p>
+  <div class="skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Node</span><span>Git</span><span>MongoDB</span><span>Blender</span><span data-en="3D scanning">3D-skanning</span><span>Gaussian splatting</span><span>Photoshop</span><span>Illustrator</span><span data-en="Video editing">Videoredigering</span><span data-en="Infrared photo">Infrarødt foto</span><span>ComfyUI</span><span>LM Studio</span></div>
+ </section>
+</main>
+
+<footer class="end" id="kontakt">
+ <div class="glow"></div><div class="dots"></div><div class="grain"></div>
+ <div class="wrap">
+  <span class="m" style="color:var(--o)" data-en="End of roll 01">Slutt på rull 01</span>
+  <h2 data-en="Get in touch">Ta kontakt</h2>
+  <div class="row"><p style="margin:0;font-size:20px;max-width:30ch" data-en="I'm looking for work where I get to make visual things for the web.">Jeg ser etter jobb der jeg får lage visuelle ting på nettet.</p>
+   <div><a class="l" href="mailto:contact@hoppsann.com">contact@hoppsann.com <span>↗</span></a><a class="l" href="https://github.com/Hoppsann" target="_blank" rel="noopener">GitHub <span>↗</span></a><a class="l" href="https://www.instagram.com/hopp5ann/" target="_blank" rel="noopener">Instagram <span>↗</span></a><a class="l" href="https://www.youtube.com/@Hopp5ann/featured" target="_blank" rel="noopener">YouTube <span>↗</span></a><a class="l" href="https://www.linkedin.com/in/even-pettersen-3447a93a6/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a></div></div>
+  <p class="old m"><a href="/?old" data-en="See the old version">Se den gamle versjonen</a></p>
+ </div>
+</footer>
+
+<dialog id="lb" aria-label="Bilde"><button class="btn x" type="button" id="lbX" data-en="Close">Lukk</button><img id="lbImg" alt=""><div class="bar"><button class="btn" type="button" id="lbP" aria-label="Forrige">‹</button><span class="m" id="lbN"></span><button class="btn" type="button" id="lbNx" aria-label="Neste">›</button></div></dialog>
+
+<script src="/v2/js/rullen.js" defer></script>
+</body>
+</html>
