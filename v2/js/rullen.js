@@ -51,6 +51,14 @@
     dial.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
   }
 
+  // ---------- on the first screen of the front page the big name is the logo ----------
+  const heroEl = document.querySelector('.hero:not(.phead)');
+  if (heroEl) {
+    const topFlag = () => document.documentElement.classList.toggle('at-top', scrollY < heroEl.offsetHeight * 0.55);
+    addEventListener('scroll', topFlag, { passive: true });
+    topFlag();
+  }
+
   // ---------- the top nav shows which part you are in ----------
   const navLinks = [...document.querySelectorAll('.top nav a[href^="#"]')];
   const parts = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -77,7 +85,6 @@
   // Gradients, the face scan and the little animations are drawn as characters.
   // Brightness picks the character, the gradient picks its colour.
   const RAMP = ' .,:;-~=+*<>{}[]/#%&@';
-  const CODE = '<hoppsann/>{lager.ting()};';
   const FACE = ' .:-=+*#%@';
   const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
   const pick = (v) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1))))];
@@ -146,7 +153,9 @@
       if (r > 0.93) return null;
       const c = ramp(HORIZON, r);
       const lum = ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255) * c[3];
-      const ch = r > 0.632 && r < 0.646 ? CODE[n % CODE.length] : pick(Math.abs(lum + rnd(n) * 0.12));
+      // the outer haze thins out into single characters, so the band reads as one calm line
+      if (r > 0.7 && rnd(n * 1.73) < (r - 0.7) * 3.2) return null;
+      const ch = pick(Math.abs(lum + rnd(n) * 0.12));
       const k = r < 0.6 ? (flat ? 0.25 + r : 0.45 + r * 0.9) : 1;   // calmer inside the planet, so text on it stays readable
       return [c[0], c[1], c[2], Math.min(1, c[3] + 0.1) * Math.min(1, k), ch];
     };

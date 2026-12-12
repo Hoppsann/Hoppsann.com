@@ -126,7 +126,10 @@ svg.defs{position:absolute;width:0;height:0}
 .me img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;display:block;filter:grayscale(1) contrast(1.1) brightness(.92)}
 .hero .row{position:relative;z-index:2;max-width:1320px;width:100%;margin:0 auto;padding:0 40px}
 .hin{grid-row:1;align-self:center;width:100%;padding:0 44px}
-.who{color:#ffb27a;margin:0 0 14px}
+.who{color:#9aa4b4;margin:0 0 14px}
+/* on the first screen the big name is the logo, so the small one waits until you scroll */
+.top .chip:first-child{transition:opacity .2s,transform .2s}
+.at-top .top .chip:first-child{opacity:0;transform:translateY(-6px);pointer-events:none}
 .hero h1{font-size:clamp(76px,11.6vw,200px);letter-spacing:-.06em;font-weight:600;line-height:.8;margin-left:-.05em;text-shadow:0 2px 40px rgb(11 13 18/.5)}
 .hin .intro{max-width:30ch;font-size:clamp(19px,1.6vw,23px);line-height:1.4;color:#dfe3ea;text-shadow:0 1px 14px rgb(11 13 18/.9);margin:30px 0 0}
 .reach{display:flex;gap:26px;flex-wrap:wrap;margin:28px 0 0;font-size:17px}
@@ -275,6 +278,12 @@ dialog .x{position:fixed;top:16px;right:16px}
   .top{top:14px;left:14px;right:14px}
   .chip{min-height:40px;border-radius:10px}
   .top nav a:not(.k){display:none}
+  /* language: just the other language's name, no switch track */
+  .sw .tr{display:none}
+  .sw{padding:2px 14px 0}
+  .sw span{font-size:13px}
+  .sw[aria-checked=false] .no,.sw[aria-checked=true] .en{display:none}
+  .sw[aria-checked=false] .en,.sw[aria-checked=true] .no{color:var(--ink);font-weight:600}
   .logo{padding:2px 13px 0}
   /* the dial moves up into the top bar, where it sits on a real camera too */
   .top{right:62px}
