@@ -24,7 +24,7 @@
       url: 'https://imposter.hoppsann.com',
     },
     {
-      name: 'Neste',
+      name: 'Snarvi',
       url: 'https://transport.hoppsann.com',
       description: 'Trip planner and live overview of the buses around you, with data from Entur.',
     },
