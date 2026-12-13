@@ -30,6 +30,52 @@
   };
   langBtn?.addEventListener('click', () => setLang(lang === 'en' ? 'no' : 'en'));
 
+  // ---------- titles hop like the Hoppsann name, only while the pointer is on the letters ----------
+  // Each text node becomes a hidden-for-eyes copy (for screen readers) + letter spans (aria-hidden).
+  // Runs again after a language switch, since that replaces the heading's HTML.
+  const hopTitles = () => {
+    for (const h of document.querySelectorAll('h1:not(.hop), h2, h3')) {
+      if (h.querySelector('.hopw')) continue;
+      if (h.dataset.en !== undefined && h.dataset.no === undefined) h.dataset.no = h.innerHTML;
+      let n = 0;
+      const walk = (node) => {
+        for (const c of [...node.childNodes]) {
+          if (c.nodeType === 1) { walk(c); continue; }
+          if (c.nodeType !== 3 || !c.data.trim()) continue;
+          const frag = document.createDocumentFragment();
+          const vh = document.createElement('span');
+          vh.className = 'vh';
+          vh.textContent = c.data.replace(/­/g, '');
+          const vis = document.createElement('span');
+          vis.setAttribute('aria-hidden', 'true');
+          for (const part of c.data.split(/(\s+|­)/)) {
+            if (!part) continue;
+            if (/^(\s+|­)$/.test(part)) { vis.append(part); continue; }
+            const w = document.createElement('span');
+            w.className = 'hw';
+            for (const ch of part) {
+              const l = document.createElement('span');
+              n++;
+              l.className = 'hl' + (n % 3 === 0 ? ' t' : n % 2 ? ' o' : '');
+              l.textContent = ch;
+              w.append(l);
+            }
+            vis.append(w);
+          }
+          frag.append(vh, vis);
+          c.replaceWith(frag);
+        }
+      };
+      walk(h);
+      const wrap = document.createElement('span');
+      wrap.className = 'hopw';
+      wrap.append(...h.childNodes);
+      h.append(wrap);
+    }
+  };
+  hopTitles();
+  onLang.push(hopTitles);
+
   // ---------- frame counter dial: turns as you scroll, click for the top ----------
   const dial = $('dial');
   if (dial) {
