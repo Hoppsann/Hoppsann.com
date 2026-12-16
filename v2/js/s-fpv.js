@@ -121,6 +121,41 @@
     };
   }
 
+  // ---------- 0. the clip list ----------
+  // /v2/video/videos.json lists the clips (see v2/video/README.md). With at
+  // least one clip the two waiting goggles are replaced by real videos.
+  const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const loadClips = () => fetch('/v2/video/videos.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((j) => (Array.isArray(j) ? j : j.clips || []).filter((c) => c && (c.file || c.drive)))
+    .catch(() => []);
+  function buildClips(clips) {
+    const row = sec.querySelector('.vrow');
+    if (!row || !clips.length) return;
+    row.classList.add('clips');
+    row.textContent = '';
+    for (const c of clips) {
+      const base = (c.file || '').replace(/\.[^.]+$/, '');
+      const ar = Number(c.ar) || 1.7778;
+      const fig = document.createElement('figure');
+      fig.className = 'vid' + (ar < 1 ? ' tall' : '');
+      fig.style.setProperty('--ar', ar);
+      if (c.drive) {
+        // a Google Drive file (shared as "anyone with the link"): plays in Drive's own player
+        fig.dataset.drive = c.drive; fig.dataset.ar = ar;
+      } else {
+        fig.dataset.video = '/v2/video/' + c.file;
+        fig.dataset.webm = c.webm === false ? '' : '/v2/video/' + (c.webm || base + '.webm');
+        fig.dataset.poster = c.poster === false ? '' : '/v2/video/' + (c.poster || base + '.jpg');
+      }
+      const meta = [c.place, c.date].filter(Boolean).join(' · ');
+      fig.innerHTML = '<div class="scr">' + (c.drive ? (c.poster ? '<img class="dposter" src="/v2/video/' + esc(c.poster) + '" alt="" loading="lazy">' : '') + '<button class="vplay dplay" type="button">' + R.t('Spill', 'Play') + '</button>' : '') + '<span class="osd m" aria-hidden="true"><span>' + esc(c.tag || 'FPV') + '</span><i class="cross"></i></span></div>' +
+        '<figcaption><b>' + esc(c.title) + '</b><span class="m">' + esc(meta) + '</span></figcaption>';
+      row.append(fig);
+    }
+  }
+
+  const setup = () => {
   const goggles = [];
   sec.querySelectorAll('canvas.goggle').forEach((cv, i) => {
     const fn = goggle(cv, cv.dataset.osd, i * 5300);
@@ -144,7 +179,23 @@
   if (box) {
     box.querySelector('.x')?.addEventListener('click', () => box.close());
     box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-    box.addEventListener('close', () => { const v = box.querySelector('video'); if (v) { v.pause(); v.remove(); } });
+    box.addEventListener('close', () => { const v = box.querySelector('video'); if (v) { v.pause(); v.remove(); } box.querySelector('iframe')?.remove(); });
+  }
+
+  // Google Drive clips: Drive's own player in the box (no autoplay or loop there)
+  for (const fig of sec.querySelectorAll('.vid[data-drive]')) {
+    const open = () => {
+      if (!box?.showModal) return window.open('https://drive.google.com/file/d/' + fig.dataset.drive + '/view', '_blank', 'noopener');
+      box.querySelector('video')?.remove(); box.querySelector('iframe')?.remove();
+      const f = document.createElement('iframe');
+      f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(fig.dataset.drive) + '/preview';
+      f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
+      f.style.setProperty('--ar', fig.dataset.ar || 1.7778);
+      f.title = fig.querySelector('figcaption b')?.textContent || 'Video';
+      box.prepend(f); box.showModal();
+    };
+    fig.querySelector('.scr').addEventListener('click', open);
+    fig.classList.add('has');
   }
 
   for (const fig of sec.querySelectorAll('.vid')) {
@@ -202,6 +253,8 @@
     }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     vids.forEach((it) => io.observe(it.v));
   }
+  };
+  loadClips().then((c) => { buildClips(c); setup(); });
 
   // ---------- 3. the drone ----------
   const sky = sec.querySelector('.fpv-sky');

@@ -23,6 +23,10 @@
 /* a dark corner fade like the lens of the goggles */
 .scr::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 95% at 50% 50%,transparent 62%,rgb(0 0 0/.55))}
 
+/* clips from videos.json: rows wrap, widths follow each clip's format */
+.vrow.clips{flex-wrap:wrap;row-gap:32px}
+.vrow.clips .vid{flex:var(--ar) 1 calc(var(--ar)*340px)}
+
 /* OSD, Betaflight-like: corners plus the cross in the middle */
 .osd{position:absolute;inset:0;z-index:2;padding:14px 18px;display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:6px 12px;color:#e8f6f3;text-shadow:0 0 4px rgb(0 0 0/.9),0 0 1px #000;pointer-events:none;font-variant-numeric:tabular-nums;transition:opacity .3s}
 .osd>span:nth-child(even){text-align:right}
@@ -42,6 +46,10 @@
 @media(hover:hover){.vid.has:hover figcaption b{color:#7d9dff}}
 
 /* full screen video with sound */
+.vbox iframe{display:block;border:0;border-radius:var(--r);background:#000;aspect-ratio:var(--ar);width:min(92vw,calc(84dvh*var(--ar)))}
+.vid[data-drive] .scr{cursor:pointer;background:linear-gradient(160deg,#0b1a3a,#030507)}
+.dposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dplay{z-index:3}
 .vbox video{max-width:92vw;max-height:84dvh;display:block;border-radius:var(--r);background:#000}
 
 @media(max-width:900px){
@@ -50,6 +58,7 @@
   #fpv .sh p{grid-column:1/-1;grid-row:2}
   #fpv .sh-x{grid-column:2;grid-row:1;margin-bottom:6px}
   .vrow{flex-direction:column;gap:24px}
-  .vid{flex:none}
+  .vid,.vrow.clips .vid{flex:none}
+  .vid.tall{width:min(100%,64vw)}
   .osd{padding:10px 12px;font-size:11px}
 }
