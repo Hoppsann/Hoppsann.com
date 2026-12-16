@@ -121,6 +121,36 @@
     };
   }
 
+  // ---------- 0. the clip list ----------
+  // /v2/video/videos.json lists the clips (see v2/video/README.md). With at
+  // least one clip the two waiting goggles are replaced by real videos.
+  const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const loadClips = () => fetch('/v2/video/videos.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((j) => (Array.isArray(j) ? j : j.clips || []).filter((c) => c && c.file))
+    .catch(() => []);
+  function buildClips(clips) {
+    const row = sec.querySelector('.vrow');
+    if (!row || !clips.length) return;
+    row.classList.add('clips');
+    row.textContent = '';
+    for (const c of clips) {
+      const base = c.file.replace(/\.[^.]+$/, '');
+      const ar = Number(c.ar) || 1.7778;
+      const fig = document.createElement('figure');
+      fig.className = 'vid' + (ar < 1 ? ' tall' : '');
+      fig.style.setProperty('--ar', ar);
+      fig.dataset.video = '/v2/video/' + c.file;
+      fig.dataset.webm = c.webm === false ? '' : '/v2/video/' + (c.webm || base + '.webm');
+      fig.dataset.poster = c.poster === false ? '' : '/v2/video/' + (c.poster || base + '.jpg');
+      const meta = [c.place, c.date].filter(Boolean).join(' · ');
+      fig.innerHTML = '<div class="scr"><span class="osd m" aria-hidden="true"><span>' + esc(c.tag || 'FPV') + '</span><i class="cross"></i></span></div>' +
+        '<figcaption><b>' + esc(c.title) + '</b><span class="m">' + esc(meta) + '</span></figcaption>';
+      row.append(fig);
+    }
+  }
+
+  const setup = () => {
   const goggles = [];
   sec.querySelectorAll('canvas.goggle').forEach((cv, i) => {
     const fn = goggle(cv, cv.dataset.osd, i * 5300);
@@ -202,6 +232,8 @@
     }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     vids.forEach((it) => io.observe(it.v));
   }
+  };
+  loadClips().then((c) => { buildClips(c); setup(); });
 
   // ---------- 3. the drone ----------
   const sky = sec.querySelector('.fpv-sky');
