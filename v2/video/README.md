@@ -39,3 +39,18 @@ bruk et kort utdrag her.
 
 Klippene spilles av stille, i loop, bare når de er på skjermen, og lastes
 først når FPV-seksjonen nærmer seg. Trykk på et klipp åpner det med lyd.
+
+## Google Drive i stedet for filer i repoet
+
+Har du klippet på Drive? Del filen som «Alle med lenken» (kan se), ta ID-en
+ut av lenken (`drive.google.com/file/d/<ID>/view`) og skriv:
+
+```json
+{ "drive": "<ID>", "title": "Tittel", "place": "Sted", "ar": 1.7778, "poster": "navn.jpg" }
+```
+
+`poster` er valgfritt (et bilde i denne mappa). Klippet vises som en rute med
+Spill-knapp og åpnes i Drives egen spiller på siden. Begrensninger: det
+spilles ikke av selv, går ikke i loop og viser Drives kontroller. Det kan også
+være tregt å starte, og Drive kan stoppe avspilling hvis filen får mye trafikk.
+Egne filer i repoet (over) er best for korte klipp som skal spille i loop.

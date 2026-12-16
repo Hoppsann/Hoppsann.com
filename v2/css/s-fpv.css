@@ -46,6 +46,10 @@
 @media(hover:hover){.vid.has:hover figcaption b{color:#7d9dff}}
 
 /* full screen video with sound */
+.vbox iframe{display:block;border:0;border-radius:var(--r);background:#000;aspect-ratio:var(--ar);width:min(92vw,calc(84dvh*var(--ar)))}
+.vid[data-drive] .scr{cursor:pointer;background:linear-gradient(160deg,#0b1a3a,#030507)}
+.dposter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dplay{z-index:3}
 .vbox video{max-width:92vw;max-height:84dvh;display:block;border-radius:var(--r);background:#000}
 
 @media(max-width:900px){
