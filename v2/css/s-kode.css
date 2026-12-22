@@ -28,12 +28,18 @@
   .shot.phone b{font-size:40px;left:16px;bottom:12px}
 }
 
-/* ---------- front page: one main project, two beside it ---------- */
-.kgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto;gap:var(--s6) var(--gutter);max-width:var(--wrap);margin-left:auto;margin-right:auto;width:100%}
+/* ---------- front page: Snow across the top, then one main project with two beside it ---------- */
+.kgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s6) var(--gutter);max-width:var(--wrap);margin-left:auto;margin-right:auto;width:100%}
 @media(min-width:1500px){.kgrid{max-width:1320px}}
 .kc{position:relative;display:flex;flex-direction:column}
-.kc.main{grid-column:1/8;grid-row:1/3}
-.kc:not(.main){grid-column:8/13}
+.kc.wide{grid-column:1/-1}
+.kc.wide .shot{aspect-ratio:2/1}
+.kc.wide .cap{grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s6);align-items:end}
+.kc.wide h3{font-size:clamp(30px,3.2vw,44px);margin-bottom:var(--s1)}
+.kc.wide .cap p{max-width:64ch}
+.kc.wide .meta{margin:0;gap:var(--s5)}
+.kc.main{grid-column:1/8;grid-row:2/4}
+.kc:not(.main,.wide){grid-column:8/13}
 .kc .shot{border-radius:var(--r);box-shadow:0 0 0 1px rgb(255 255 255/.12),var(--shadow)}
 .kc .shot img{position:absolute;inset:0}
 .kc .shot img.alt{opacity:0;transition:opacity .3s,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -67,16 +73,18 @@
 
 @media(max-width:900px){
   .kgrid{grid-template-columns:1fr;gap:var(--s6)}
-  .kc.main,.kc:not(.main){grid-column:auto;grid-row:auto}
+  .kc.main,.kc.wide,.kc:not(.main,.wide){grid-column:auto;grid-row:auto}
+  .kc.wide .shot{aspect-ratio:16/10}
+  .kc.wide .cap{grid-template-columns:minmax(0,1fr)}
   .kc.main .shot{flex:none;aspect-ratio:16/10;min-height:0}
   .kc.main .shot img{left:64%;top:14%;width:46%}
   .shot.map .url{left:14px;top:12px;font-size:11px}
   /* the two games as compact rows: small picture left, text right */
-  .kc:not(.main){display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--s3);align-items:start}
-  .kc:not(.main) .cap{margin-top:0}
+  .kc:not(.main,.wide){display:grid;grid-template-columns:38% minmax(0,1fr);gap:var(--s3);align-items:start}
+  .kc:not(.main,.wide) .cap{margin-top:0}
   .kc .meta{flex-direction:column;align-items:flex-start;gap:var(--s2)}
   .kc .cap p{font-size:14.5px}
-  .kc:not(.main) .cap p{font-size:14px;line-height:1.4}
+  .kc:not(.main,.wide) .cap p{font-size:14px;line-height:1.4}
   .kc .go a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px}
   .kc h3{font-size:19px}
 }
